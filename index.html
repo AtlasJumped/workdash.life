@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The work dashboard (planned)</title>
-<meta name="description" content="Planned, mid to late 2027: the work dashboard. It is not built, and nothing here is available yet. Help build it by telling us how your work really works.">
-<meta name="theme-color" content="#4a5d73">
+<title>Workdash: the work dashboard</title>
+<meta name="description" content="A simple work dashboard that works right now in your browser: today's focus list, a focus timer, quick notes and your work links. No account, nothing sent anywhere. The connected work dashboard is still planned.">
+<meta name="theme-color" content="#ffd23f">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="The work dashboard (planned)">
-<meta property="og:description" content="Planned, mid to late 2027: the work dashboard. It is not built, and nothing here is available yet. Help build it by telling us how your work really works.">
+<meta property="og:title" content="Workdash: the work dashboard">
+<meta property="og:description" content="A simple work dashboard that works right now in your browser: today's focus list, a focus timer, quick notes and your work links. No account, nothing sent anywhere. The connected work dashboard is still planned.">
 <meta property="og:url" content="https://workdash.life/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -28,23 +31,117 @@
   <div class="wrap">
     <p class="eyebrow">workdash.life</p>
     <h1>The work dashboard</h1>
-    <p><span class="tag plan">Planned</span></p>
-    <p class="lead">You've been given power that you didn't know you have. Our mission is to extend our dashboard from your personal life to your work life, for free, for everybody.</p>
-    <p class="lead">This is the story we are working toward. It is not built, and nothing on this site is available yet. The free personal dashboard comes first and paves the way.</p>
-    <div class="actions"><a class="btn primary" href="#contribute">Help build the work dashboard</a><a class="btn" href="https://personaldash.life" rel="noopener">Start with the personal dashboard</a></div>
+    <p><span class="tag live">Works now: the simple version</span><span class="tag plan">Planned: the connected version</span></p>
+    <p class="lead">A simple work dashboard you can use right now: today's focus list, a focus timer, quick notes, and your work links. It runs entirely in this browser. No account, and nothing you type is sent anywhere.</p>
+    <p class="lead">The bigger idea, a work dashboard connected to your work tools, is still planned and is not built. Its story is further down this page.</p>
+    <div class="actions"><a class="btn primary" href="#app">Open the dashboard</a><a class="btn" href="#contribute">Help build the connected version</a><button type="button" class="btn" id="install" hidden>Install the app</button></div>
   </div>
 </div>
 <main id="main">
-  <nav class="wrap jump" aria-label="On this page"><ul><li><a href="#status">Status</a></li><li><a href="#story">The story</a></li><li><a href="#ideas">Ideas</a></li><li><a href="#help">Help build</a></li><li><a href="#contribute">Tell us how you work</a></li><li><a href="#where">Where it fits</a></li></ul></nav>
+  <nav class="wrap jump" aria-label="On this page"><ul><li><a href="#app">Dashboard</a></li><li><a href="#status">Status</a></li><li><a href="#story">The story</a></li><li><a href="#ideas">Ideas</a></li><li><a href="#help">Help build</a></li><li><a href="#contribute">Tell us how you work</a></li><li><a href="#where">Where it fits</a></li></ul></nav>
+<section class="wrap" id="app" aria-labelledby="app-h">
+<div class="wd-head">
+  <div><h2 id="app-h">Your work day</h2><p class="wd-date" id="wd-date"></p></div>
+  <p class="wd-saved small" id="wd-saved" role="status" aria-live="polite"></p>
+</div>
+<noscript><p class="prose"><b>This dashboard needs JavaScript.</b> Turn it on in your browser and reload the page.</p></noscript>
+<div class="wd-grid">
+
+<article class="card wd-card wd-focus" aria-labelledby="fo-h">
+  <h3 id="fo-h">Today's focus</h3>
+  <p class="small">Write down what matters today. Mark one as the thing you are doing now.</p>
+  <form id="fo-form" class="wd-add" autocomplete="off">
+    <label for="fo-in">Add a task</label>
+    <div class="wd-row"><input type="text" id="fo-in" maxlength="200" enterkeyhint="done"><button type="submit" class="btn primary">Add task</button></div>
+  </form>
+  <p class="small" id="fo-count" role="status" aria-live="polite"></p>
+  <ul id="fo-list" class="wd-list"></ul>
+  <p class="wd-empty" id="fo-empty">Nothing on the list yet. Add the first thing you want to get done today.</p>
+  <div class="actions"><button type="button" class="btn" id="fo-clear" hidden>Remove finished tasks</button></div>
+</article>
+
+<article class="card wd-card wd-timer" aria-labelledby="ti-h">
+  <h3 id="ti-h">Focus timer</h3>
+  <div class="wd-modes" role="group" aria-label="Timer mode">
+    <button type="button" class="chip" data-mode="focus" aria-pressed="true">Focus</button>
+    <button type="button" class="chip" data-mode="short" aria-pressed="false">Short break</button>
+    <button type="button" class="chip" data-mode="long" aria-pressed="false">Long break</button>
+  </div>
+  <p class="wd-clock" id="ti-clock" role="timer" aria-label="Time left">25:00</p>
+  <p class="wd-now small" id="ti-now"></p>
+  <div class="actions wd-center"><button type="button" class="btn primary" id="ti-go">Start</button><button type="button" class="btn" id="ti-reset">Reset</button></div>
+  <p class="small wd-center" id="ti-status" role="status" aria-live="polite"></p>
+  <details class="wd-details">
+    <summary>Change the lengths and sound</summary>
+    <div class="wd-nums">
+      <label for="ti-focus">Focus, minutes</label><input type="number" id="ti-focus" min="1" max="180" step="1" inputmode="numeric">
+      <label for="ti-short">Short break, minutes</label><input type="number" id="ti-short" min="1" max="60" step="1" inputmode="numeric">
+      <label for="ti-long">Long break, minutes</label><input type="number" id="ti-long" min="1" max="90" step="1" inputmode="numeric">
+    </div>
+    <label class="wd-check"><input type="checkbox" id="ti-sound"> Play a short sound when the time is up</label>
+    <p class="small">25 and 5 minutes is the usual Pomodoro starting point, not a proven best. The studies that compare fixed breaks with breaks you choose yourself are small and were done with university students studying, not with people at work (<a href="https://doi.org/10.1111/bjep.12593" rel="noopener">Biwer and colleagues, 2023</a>; <a href="https://doi.org/10.3390/bs15070861" rel="noopener">Smits and colleagues, 2025</a>). So start here and change the lengths to fit you. After every fourth focus session the timer offers the long break.</p>
+  </details>
+</article>
+
+<article class="card wd-card wd-links" aria-labelledby="li-h">
+  <h3 id="li-h">Work links</h3>
+  <p class="small">The tools you open every day, one press away. Each opens in a new tab.</p>
+  <ul id="li-list" class="wd-links-list"></ul>
+  <p class="wd-empty" id="li-empty">No links yet. Add your mail, calendar, chat, or tracker below.</p>
+  <details class="wd-details" id="li-details">
+    <summary>Add or remove links</summary>
+    <form id="li-form" class="wd-add" autocomplete="off" novalidate>
+      <label for="li-name">Name</label><input type="text" id="li-name" maxlength="40">
+      <label for="li-url">Web address</label><input type="url" id="li-url" maxlength="500" inputmode="url" autocapitalize="off" spellcheck="false" aria-describedby="li-hint">
+      <p class="small" id="li-hint">For example: mail.example.com</p>
+      <div class="actions"><button type="submit" class="btn primary">Add link</button></div>
+      <p class="small" id="li-status" role="status" aria-live="polite"></p>
+    </form>
+    <ul id="li-edit" class="wd-list"></ul>
+  </details>
+</article>
+
+<article class="card wd-card wd-notes" aria-labelledby="no-h">
+  <h3 id="no-h"><label for="no-text">Quick notes</label></h3>
+  <p class="small">A scratchpad for the day. It saves as you type.</p>
+  <textarea id="no-text" rows="7" maxlength="20000" spellcheck="true"></textarea>
+</article>
+
+<article class="card wd-card wd-wrap" aria-labelledby="wr-h">
+  <h3 id="wr-h">Wrap up</h3>
+  <p class="small">Turn today into plain text you can paste into a stand-up, a chat, or an email. You do the pasting. Nothing is sent from here.</p>
+  <div class="actions"><button type="button" class="btn primary" id="wr-make">Write today's summary</button><button type="button" class="btn" id="wr-copy" hidden>Copy the summary</button></div>
+  <label for="wr-out" class="wd-sr">Today's summary</label>
+  <textarea id="wr-out" rows="8" readonly hidden></textarea>
+  <p class="small" id="wr-status" role="status" aria-live="polite"></p>
+</article>
+
+<article class="card wd-card wd-data" aria-labelledby="da-h">
+  <h3 id="da-h">Your data</h3>
+  <p class="small">Everything on this dashboard is kept in this browser on this device, and nowhere else. Clearing your browser data erases it, and it does not follow you to another device. Do not keep anything confidential here if other people use this browser.</p>
+  <div class="actions">
+    <button type="button" class="btn" id="da-export">Download a backup</button>
+    <button type="button" class="btn" id="da-import">Restore a backup</button>
+    <input type="file" id="da-file" accept="application/json,.json" hidden aria-label="Backup file to restore">
+    <button type="button" class="btn" id="da-clear">Erase everything</button>
+    <button type="button" class="btn danger" id="da-yes" hidden>Yes, erase it all</button>
+    <button type="button" class="btn" id="da-no" hidden>Keep my data</button>
+  </div>
+  <p class="small" id="da-status" role="status" aria-live="polite"></p>
+</article>
+
+</div>
+</section>
 <section class="wrap" id="status" aria-labelledby="status-h">
-<h2 id="status-h">Planned, mid to late 2027</h2>
-<p class="prose">The personal dashboard comes first and paves the way for the work dashboard. The work dashboard is the story we are working toward. It is not built, and nothing here is available yet.</p>
-<p class="prose">Everything on this page describes plans. Quarters and contents can change as we learn from what people share.</p>
+<h2 id="status-h">The connected work dashboard: planned, mid to late 2027</h2>
+<p class="prose">The simple dashboard above works today, and it only knows what you type into it. The connected work dashboard, the one that talks to your work tools, is the story we are working toward. It is not built, and none of it is available yet. The personal dashboard comes first and paves the way.</p>
+<p class="prose">Everything from here down describes plans. Quarters and contents can change as we learn from what people share.</p>
 <p><span class="tag plan">Planned</span></p>
 <div class="actions"><a class="btn primary" href="https://personaldash.life" rel="noopener">The personal dashboard, available now</a></div>
 </section>
 <section class="wrap" id="story" aria-labelledby="story-h">
 <h2 id="story-h">The story</h2>
+<p class="prose">You've been given power that you didn't know you have. Our mission is to extend our dashboard from your personal life to your work life, for free, for everybody.</p>
 <p class="prose">Sometime in 2027, people will realize how useful the personal dashboard would be if only it connected to some of their work tools.</p>
 <p class="prose">Both sides control what goes in and what goes out. The company can block information from leaving. You choose what from your personal dashboard joins.</p>
 <div class="cards">
@@ -139,10 +236,11 @@
     <h2 class="foot-h">All our sites</h2>
     <ul class="foot"><li><a href="https://elevat.ing" rel="noopener">elevat.ing</a></li><li><a href="https://hmrfamily.life" rel="noopener">hmrfamily.life</a></li><li><a href="https://personaldash.life" rel="noopener">personaldash.life</a></li><li><a href="https://claudebomb.com" rel="noopener">claudebomb.com</a></li><li><a href="https://endgame.life" rel="noopener">endgame.life</a></li><li><a href="https://ilovedogs.dog" rel="noopener">ilovedogs.dog</a></li><li><a href="https://funsies.fun" rel="noopener">funsies.fun</a></li><li><a href="https://reactionapp.life" rel="noopener">reactionapp.life</a></li><li><a href="https://workdash.life" aria-current="true" rel="noopener">workdash.life</a></li></ul>
     <p><a class="btn primary" href="https://discord.gg/gEnC8TpNc" rel="noopener">Join us on Discord</a></p>
-    <p class="small">Planned, not built. Nothing on this site is available yet.</p>
+    <p class="small">The simple dashboard on this page works now, in your browser. The connected work dashboard is planned, not built.</p>
   </div>
 </footer>
 <div id="picker"></div>
+<script src="js/dash.js?v=1"></script>
 <script src="js/app.js"></script>
 <script>
 (function(){
