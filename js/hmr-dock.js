@@ -1,4 +1,6 @@
-/* ELV8 dock v6.10.2 (Nov 27, Leo's 17:57Z review, his latest word): ONE button standard on every site: React on the left, ELV8 in the middle, the mic on the right;
+/* ELV8 dock v6.11.0 (Dec 5, Leo's Nov 28 review, recording 2026-11-28T1138): loads dash v1.10 (Log in and Sign up side by side, "Logged in as" and the username,
+   a Welcome page after logging in, two-step login, the welcome tour); the microphone's words are "Do us a big favor. Give us direction."
+   (was ELV8 dock v6.10.2 (Nov 27, Leo's 17:57Z review, his latest word): ONE button standard on every site: React on the left, ELV8 in the middle, the mic on the right;
    no browser back / forward buttons and no layout choices or Shuffle. No "always free" line under the ribbon or in the mic window.
    React panel: no "How does this make you feel?", no "two-way deal" line, no "Send my rating"; the slider stays and its value goes with the reaction;
    reactions grouped positive then negative, last row a full-width "Burn it all" in darker red; about half the height on phones.
@@ -23,7 +25,7 @@
    v6.6.0 edit mode: small "Add a demo?" cards with Yes and No at spots that have no demo yet (see the block at the end of this file).
    (was v6.5.9: one shared bottom bar for all HMR sites.
    v6.5.9 (Leo's Speak feedback, Nov 24 and 25): the mic starts OFF when the card opens (status "Not recording yet", line "Press the record button and begin speaking");
-     "Talk as long as you like."; the Speak button's label is "Do us a big favor, tell us what you think"; the Speak card can be dragged anywhere by its top line,
+     "Talk as long as you like."; the Speak button's label is "Do us a big favor. Give us direction."; the Speak card can be dragged anywhere by its top line,
      with a one-time hint ("You can grab this and move it anywhere").
    v6.5 HMR dash: a round HMR button sits in the center of the bar. It opens the HMR family experience dashboard (hmr-dash.js, loaded from the same folder
      the first time it is pressed): quick actions, the UI/UX studio (colors, type, comfort, layouts), Improve this site, Funsies and Places.
@@ -1489,8 +1491,8 @@
   var ARR = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
   var backBtn = mkPill('hmr-nv back', 'hmr-back', 'Go back', ARR('M15 5l-7 7 7 7'));
   var fwdBtn = mkPill('hmr-nv fwd', 'hmr-fwd', 'Go forward', ARR('M9 5l7 7-7 7'));
-  var spBtn = mkPill('hmr-spbtn', 'hmr-speak', 'Do us a big favor, tell us what you think', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>');
-  spBtn.title = 'Do us a big favor, tell us what you think'; spBtn.setAttribute('aria-haspopup', 'dialog'); spBtn.setAttribute('aria-expanded', 'false'); spBtn.setAttribute('aria-controls', 'hmr-spk');
+  var spBtn = mkPill('hmr-spbtn', 'hmr-speak', 'Do us a big favor. Give us direction.', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>');
+  spBtn.title = 'Do us a big favor. Give us direction.'; spBtn.setAttribute('aria-haspopup', 'dialog'); spBtn.setAttribute('aria-expanded', 'false'); spBtn.setAttribute('aria-controls', 'hmr-spk');
   // The Feedback and "I'm lost" pill buttons are no longer in the dock. fbBtn / lostBtn stay as detached stand-ins so the sheet code (and HMRDock.openFeedback / openLost) keeps working.
   var FWDTIP = 'Forward. Our bar has a forward button even on your first visit, because on many sites the next best step is forward.';
   fwdBtn.title = FWDTIP; fwdBtn.setAttribute('aria-description', FWDTIP);
@@ -1500,7 +1502,7 @@
   // v6.5: the HMR button opens the HMR family experience dashboard (hmr-dash.js, same folder as this file, loaded on first press)
   var hmrBtn = mkPill('hmr-hmrbtn', 'hmr-hmr', 'ELV8: open your elevating family experience dashboard', '<span class="hmr-hmrt">ELV8</span>');
   hmrBtn.title = 'ELV8: your dashboard'; hmrBtn.setAttribute('aria-haspopup', 'dialog'); hmrBtn.setAttribute('aria-expanded', 'false'); hmrBtn.setAttribute('aria-controls', 'hmr-dash');
-  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.10.0'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
+  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.11.0'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
   var dashState = 0, dashWait = [];   // 0 not loaded, 1 loading, 2 ready, 3 failed
   function loadDash(cb) {
     if (window.HMRDash) { dashState = 2; if (cb) cb(); return; }
@@ -1516,6 +1518,8 @@
   hmrBtn.addEventListener('pointerenter', function () { loadDash(); }, { once: true });
   // a Log in button in a site's own top bar (data-hmr-login) opens the dashboard's Log in view
   doc.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('[data-hmr-login]') : null; if (!t) return; e.preventDefault(); loadDash(function () { window.HMRDash.open('login'); }); });
+  // v6.11: any element with data-hmr-signup opens the same view on "Create a free account", so each site is its own door
+  doc.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('[data-hmr-signup]') : null; if (!t) return; e.preventDefault(); loadDash(function () { window.HMRDash.open('signup'); }); });
   // claudebomb.com/#login (linked from the other HMR sites' Log in buttons) opens the same Log in view
   // an account email link (confirm, new password) lands with tokens in the address: open Log in so it finishes there
   if (location.hash === '#login' || /(^#|&)(access_token|error_code)=/.test(location.hash)) loadDash(function () { window.HMRDash.open('login'); });
@@ -1845,7 +1849,7 @@
     sp = { want: false, committed: '', sess: '', raw: '', ign: '', rec: null, fails: 0, quick: 0, el0: 0, last: Date.now(), startedAt: 0 };
     var s = el('div', 'hmr-spk'); s.id = 'hmr-spk'; s.hidden = true; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'Speak here'); sp.el = s;
     var hd = el('div', 'hd');
-    hd.appendChild(el('span', 'hs-heart', '\uD83D\uDC9B')); hd.appendChild(el('span', 'hs-ttl', 'Do us a big favor, tell us what you think')); hd.appendChild(el('span', 'hs-sp'));
+    hd.appendChild(el('span', 'hs-heart', '\uD83D\uDC9B')); hd.appendChild(el('span', 'hs-ttl', 'Do us a big favor. Give us direction.')); hd.appendChild(el('span', 'hs-sp'));
     var x = el('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', function () { closeSpeak(true, true); });
     hd.appendChild(x); s.appendChild(hd);
     // small status row: red dot, timer, state

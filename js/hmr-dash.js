@@ -1,4 +1,11 @@
-/* ELV8 dash v1.9.2 (Nov 27, with dock v6.10.0): the create-a-login note no longer carries an ad-like line.
+/* ELV8 dash v1.10.0 (Dec 5, with dock v6.11.0; Leo's Nov 28 reviews, recordings 2026-11-28T1138 and T1643):
+   Log in and Sign up sit side by side at the top; once logged in the top says "Logged in as" and the username.
+   Creating an account asks for a username (capital letters allowed). After logging in a Welcome page says what just happened.
+   An email that already has an account gets a plain answer; the confirmation email can be sent again.
+   Optional two-step login with an authenticator app. A welcome tour: full screen, a pointer that moves by itself over the real
+   buttons, with "Show me again later" and "Don't show me again". "Go full screen (recommended)".
+   Removed: the "I'm having trouble" link at the top and the "You can grab this and move it anywhere" line.
+   (was ELV8 dash v1.9.2 (Nov 27, with dock v6.10.0): the create-a-login note no longer carries an ad-like line.
    (was ELV8 dash v1.9.1 (Nov 27 audit): the intro's "Don't show this again" note has its own class and colors, so no page style can paint over it;
    the Right now row wraps on narrow phones instead of running off the edge.
    (was ELV8 dash v1.9 (Nov 27, Leo's Nov 26 asks): title "Your elevating family experience dashboard" with a line on what it is; the header mark reads ELV8
@@ -28,14 +35,14 @@
 (function () {
   'use strict';
   if (window.HMRDash && window.HMRDash.version >= 1) return;
-  var doc = document, root = doc.documentElement, VERSION = 1.9;
+  var doc = document, root = doc.documentElement, VERSION = 1.10;
   // v1.9 (Leo, Nov 26): the family name on every site is "the elevat.ing family of websites". HMR is not named on claudebomb.com or elevat.ing,
   //   so there the account is the elevat.ing family account; the HMR sites keep their account name until he picks one.
   var HIDEHMR = /(^|\.)(claudebomb\.com|elevat\.ing)$/i.test(location.hostname), HMRHOST = /(^|\.)(universemodel\.ai|hmrfamily\.life|hmrfascia\.life|hmr\.family|chronomath\.ai)$/i.test(location.hostname);
   var FAM = 'elevat.ing family', ACCT = HIDEHMR ? 'elevat.ing family account' : 'HMR family account', ACSITES = HIDEHMR ? 'elevat.ing family site' : 'HMR family site';
   var SKIN_URL = 'https://hmrfamily.life/hmr-kit/skin.json';
-  var AUTHSRC = (function () { try { var u = new URL(doc.currentScript.src, location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-auth.js'); u.search = '?v=1'; u.hash = ''; return u.toString(); } catch (e) { return 'https://hmrfamily.life/x/hmr-auth.js?v=1'; } })();
-  var DRAG_KEY = 'hmr-dash-drag-hint', KEY = 'hmr-studio-v1', INTRO_KEY = 'hmr-dash-intro-off', SKIN_CACHE = 'hmr-skin-v1';
+  var AUTHSRC = (function () { try { var u = new URL(doc.currentScript.src, location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-auth.js'); u.search = '?v=2'; u.hash = ''; return u.toString(); } catch (e) { return 'https://hmrfamily.life/x/hmr-auth.js?v=1'; } })();
+  var DRAG_KEY = 'hmr-dash-drag-hint', KEY = 'hmr-studio-v1', INTRO_KEY = 'hmr-dash-intro-off', TOUR_KEY = 'hmr-dash-tour-off', SKIN_CACHE = 'hmr-skin-v1';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { } }
@@ -428,6 +435,15 @@
     '.hmrd-acct{margin:0 0 18px;padding:14px;border-radius:16px;border:1px solid var(--d-line);background:var(--d-tile)}.hmrd-acct .hmrd-about{margin-bottom:6px}.hmrd-msg:empty{display:none}.hmrd-msg{margin:0;font-size:14px;color:var(--d-fg)}',
     '.hmrd-link{justify-self:start;min-height:44px;padding:0 4px;border:0;background:none;color:var(--d-fg);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.hmrd-sub{margin:4px 0 6px;font-size:16px;font-weight:800;color:var(--d-fg)}',
     '.hmrd-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:999px;background:var(--d-line)}.hmrd-segb{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--d-fg);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.hmrd-segb.on{background:var(--d-acc);color:#111;box-shadow:0 2px 8px rgba(0,0,0,.18)}.hmrd-segb:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}' +
+    '.hmrd-login.su{background:var(--d-acc);color:#111;border-color:transparent}.hmrd-login.in{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hmrd-login b{font-weight:900}',
+    '.hmrd-who{margin:0 0 8px;font-size:18px;font-weight:900;color:var(--d-fg)}.hmrd-ul{margin:0 0 12px;padding-left:20px;display:grid;gap:8px;font-size:14.5px;line-height:1.45;color:var(--d-fg)}.hmrd-btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}',
+    '.hmrd-ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--d-line);background:var(--d-tile);color:var(--d-fg);font-weight:800;font-size:14px}.hmrd-qr{display:block;width:176px;height:176px;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box}.hmrd-code{font:700 14px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all}',
+    '.hmrd-f input[inputmode=numeric]{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--d-line);background:var(--d-tile);color:var(--d-fg);font:inherit;font-weight:700;letter-spacing:.2em;max-width:11em}',
+    '.hmrt{position:fixed;inset:0;z-index:99999;pointer-events:none}.hmrt-ring{position:fixed;border-radius:16px;box-shadow:0 0 0 4px #f59e0b,0 0 0 9999px rgba(8,8,14,.62);transition:left .7s cubic-bezier(.3,.7,.2,1),top .7s cubic-bezier(.3,.7,.2,1),width .7s,height .7s;pointer-events:none}',
+    '.hmrt-ptr{position:fixed;width:34px;height:34px;margin:-3px 0 0 -5px;transition:left .9s cubic-bezier(.3,.7,.2,1),top .9s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));pointer-events:none}.hmrt-ptr.tap{animation:hmrt-tap .5s ease}@keyframes hmrt-tap{40%{transform:scale(.78)}}',
+    '.hmrt-card{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,440px);box-sizing:border-box;padding:14px 16px;border-radius:18px;background:#111;color:#fff;border:2px solid #fff;box-shadow:0 16px 50px rgba(0,0,0,.55);font:500 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;pointer-events:auto}',
+    '.hmrt-card h3{margin:0 0 4px;font-size:17px;font-weight:900;color:#fff}.hmrt-card p{margin:0 0 10px;color:#fff}.hmrt-card .n{font-size:12.5px;opacity:.75;margin:0 0 4px}.hmrt-card .r{display:flex;flex-wrap:wrap;gap:6px}.hmrt-card button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #777;background:#222;color:#fff;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}.hmrt-card button.pri{background:#f59e0b;color:#111;border-color:transparent}.hmrt-card button:focus-visible{outline:3px solid #fff;outline-offset:2px}',
+    '@media (prefers-reduced-motion:reduce){.hmrt-ring,.hmrt-ptr{transition:none}.hmrt-ptr.tap{animation:none}}',
     '.hmrd-save{justify-self:start;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--d-acc);color:#111;font-weight:800;font-size:14px}',
     '.hmrd-egg{margin:6px 0 14px}.hmrd-eggbtn{display:block;width:100%;min-height:52px;padding:12px 14px;border-radius:16px;border:0;background:var(--d-grad);color:#fff;font-weight:800;font-size:14px;line-height:1.35;text-align:center;text-decoration:none}',
     '.hmrd-inv{padding:14px;border-radius:16px;border:1px solid var(--d-line);background:var(--d-tile)}.hmrd-inv .hmrd-p{color:var(--d-fg)}.hmrd-enter{margin-top:6px}',
@@ -462,11 +478,12 @@
     var logo = el('a', 'hmrd-logo', 'ELV8'); logo.href = 'https://elevat.ing/'; logo.target = '_blank'; logo.rel = 'noopener'; logo.setAttribute('aria-label', 'ELV8: open elevat.ing, the home of the elevat.ing family of websites'); logo.title = 'elevat.ing family of websites';
     var h = el('h2'); h.id = 'hmrd-title';
     var x = btn('hmrd-ib', '', 'Close the dashboard'); x.innerHTML = svg('x'); x.addEventListener('click', function () { close(true); });
-    var li = btn('hmrd-login', 'Log in', 'Log in or create your ' + ACCT); li.addEventListener('click', function () { show('login'); });
+    var li = btn('hmrd-login', 'Log in', 'Log in to your ' + ACCT); li.addEventListener('click', function () { if (!authUser()) acctMode = 'in'; show('login'); });
+    var su = btn('hmrd-login su', 'Sign up', 'Create your free ' + ACCT); su.addEventListener('click', function () { acctMode = 'up'; show('login'); });
     bk.addEventListener('click', function () { show('home'); });
-    hd.appendChild(bk); hd.appendChild(logo); hd.appendChild(h); hd.appendChild(li); hd.appendChild(x); dash.appendChild(hd);
+    hd.appendChild(bk); hd.appendChild(logo); hd.appendChild(h); hd.appendChild(li); hd.appendChild(su); hd.appendChild(x); dash.appendChild(hd);
     var body = el('div', 'hmrd-body'); dash.appendChild(body);
-    dash._h = h; dash._li = li; dash._bk = bk; dash._logo = logo; dash._body = body;
+    dash._h = h; dash._su = su; dash._li = li; dash._bk = bk; dash._logo = logo; dash._body = body;
     dash.addEventListener('keydown', trap);
     // swipe the grab bar down to close on phones
     var y0 = null; dash.addEventListener('touchstart', function (e) { if (body.scrollTop <= 0 && e.touches.length === 1) y0 = e.touches[0].clientY; else y0 = null; }, { passive: true });
@@ -502,13 +519,25 @@
     var i = f.indexOf(doc.activeElement);
     if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); }
   }
-  var TITLES = { home: 'Your elevating family experience dashboard', improve: 'Improve this site', funsies: 'Funsies', places: 'Places', settings: 'Your settings', showcase: 'New from our studio', login: 'Log in' };
+  // v1.10: the top of the dashboard always shows whether you are logged in
+  function authUser() { return (window.HMRAuth && window.HMRAuth.user) || null; }
+  function hasToken() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && /^sb-[a-z0-9]+-auth-token$/.test(k) && /"access_token"/.test(localStorage.getItem(k) || '')) return true; } } catch (e) { } return false; }
+  function hdAuth() {
+    if (!dash) return; var li = dash._li, su = dash._su, u = authUser(), onLogin = view === 'login' || view === 'welcome';
+    li.textContent = '';
+    if (u) { li.className = 'hmrd-login in'; li.appendChild(doc.createTextNode('Logged in as ')); li.appendChild(el('b', '', window.HMRAuth.name())); li.setAttribute('aria-label', 'Logged in as ' + window.HMRAuth.name() + '. Open your account'); li.title = 'Your account'; }
+    else { li.className = 'hmrd-login'; li.textContent = 'Log in'; li.setAttribute('aria-label', 'Log in to your ' + ACCT); li.title = ''; }
+    li.hidden = onLogin; su.hidden = onLogin || !!u;
+  }
+  var authWatched = false;
+  function watchAuth() { if (authWatched) return; authWatched = true; loadAuth(function (A) { if (A) A.onChange(function () { hdAuth(); }); }); }
+  var TITLES = { welcome: 'Welcome', home: 'Your elevating family experience dashboard', improve: 'Improve this site', funsies: 'Funsies', places: 'Places', settings: 'Your settings', showcase: 'New from our studio', login: 'Log in' };
   function show(v) {
-    var VIEWS = { home: home, improve: improve, funsies: funsies, places: places, settings: settings, showcase: showcase, login: login };
+    var VIEWS = { welcome: welcome, home: home, improve: improve, funsies: funsies, places: places, settings: settings, showcase: showcase, login: login };
     if (!VIEWS[v] || (v === 'showcase' && !SKIN.media.length)) v = 'home';
     view = v; var b = dash._body; b.textContent = ''; b.scrollTop = 0;
-    dash._bk.hidden = v === 'home'; dash._logo.hidden = v !== 'home'; dash._li.hidden = v === 'login';
-    dash._h.textContent = ''; if (v === 'home') dash._h.textContent = TITLES.home; else { dash._h.appendChild(el('span', 'crumb', 'Dash › ')); dash._h.appendChild(doc.createTextNode(TITLES[v] || '')); }
+    dash._bk.hidden = v === 'home'; dash._logo.hidden = v !== 'home'; hdAuth();
+    dash._h.textContent = ''; if (v === 'home') dash._h.textContent = TITLES.home; else { dash._h.appendChild(el('span', 'crumb', 'Dash › ')); dash._h.appendChild(doc.createTextNode(v === 'login' && authUser() ? 'Your account' : (TITLES[v] || ''))); }
     VIEWS[v](b);
     if (v !== 'home') { try { dash._bk.focus({ preventScroll: true }); } catch (e) { } }
   }
@@ -533,9 +562,7 @@
   function refocus(k) { var b = dash && dash.querySelector(k ? '[data-k="' + k + '"]' : '.hmrd-act'); try { if (b) b.focus({ preventScroll: true }); } catch (e) { } }
 
   function home(b) {
-    // v1.9 (Leo, Nov 25): "I'm having trouble" at the top jumps to a short help list at the bottom
-    var tr = btn('hmrd-link hmrd-trouble', 'I\'m having trouble'); tr.addEventListener('click', function () { var h = b.querySelector('.hmrd-help'); if (h) { try { h.scrollIntoView({ behavior: rm() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { h.scrollIntoView(); } var f = h.querySelector('button,a'); try { if (f) f.focus({ preventScroll: true }); } catch (e) { } } });
-    b.appendChild(tr);
+    // v1.10 (Leo, Nov 28): no "I'm having trouble" link at the top; the help list stays at the bottom
     if (lsGet(INTRO_KEY) !== '1' && !introHidden) {
       var it = el('div', 'hmrd-intro'); it.appendChild(el('h3', '', C('introTitle', 'Your elevating family experience dashboard')));
       it.appendChild(el('p', '', C('introBody', 'The elevat.ing family is a group of free, ad-free websites that share this bottom bar. This dashboard lets you shape how this site looks for you, tell us what you think, play a little, and find the other sites in the family.')));
@@ -656,7 +683,7 @@
     var cf = el('div', 'hmrd-confirm'); cf.hidden = true; cf.id = 'hmrd-reset-confirm'; l.appendChild(cf);
     b.appendChild(l);
     b.appendChild(el('p', 'hmrd-p', 'Everything you choose here stays in this browser, on this site. We only hear from you when you choose to send us something. Fonts you pick load from Google Fonts.'));
-    b.appendChild(el('p', 'hmrd-p', 'Dashboard v' + VERSION.toFixed(1) + (SKIN.version ? ', studio kit ' + SKIN.version : '')));
+    b.appendChild(el('p', 'hmrd-p', 'Dashboard v' + VERSION.toFixed(2) + (SKIN.version ? ', studio kit ' + SKIN.version : '')));
   }
   function showcase(b) {
     var w = el('div', 'hmrd-media');
@@ -714,7 +741,123 @@
     s.addEventListener('load', function () { cb(window.HMRAuth || null); });
     s.addEventListener('error', function () { cb(null); });
   }
-  var acctMode = 'in';
+  var acctMode = 'in', mfaState = null, justIn = /(^#|&)access_token=/.test(location.hash), pending = '', lastEmail = '';
+  var NAME_RULE = 'Pick a username of 3 to 24 characters: letters (capitals are fine), numbers, spaces, dots, dashes, or underscores. Start and end with a letter or number.';
+  function codeField(f) { var w = el('label', 'hmrd-f'); w.appendChild(el('span', '', '6-digit code')); var i = el('input'); i.type = 'text'; i.name = 'code'; i.inputMode = 'numeric'; i.setAttribute('inputmode', 'numeric'); i.autocomplete = 'one-time-code'; i.maxLength = 7; w.appendChild(i); f.appendChild(w); return i; }
+  // v1.10: optional two-step login with an authenticator app (a 6-digit code after the password)
+  function twoStep(A, box) {
+    box.textContent = ''; box.appendChild(el('p', 'hmrd-p', 'Checking...'));
+    A.mfa.factors().then(function (fs) {
+      box.textContent = '';
+      var msg = el('p', 'hmrd-msg'); msg.setAttribute('role', 'status');
+      if (fs.length) {
+        box.appendChild(el('p', 'hmrd-p', 'Two-step login is on. After your password we ask for a 6-digit code from your authenticator app.'));
+        var off = btn('hmrd-ghost', 'Turn two-step login off'), sure = false;
+        off.addEventListener('click', function () { if (!sure) { sure = true; off.textContent = 'Are you sure? Tap again to turn it off'; return; } off.disabled = true; A.mfa.off(fs[0].id).then(function (r) { if (r.error) { off.disabled = false; msg.textContent = A.say(r.error); } else { toast('Two-step login is off.'); twoStep(A, box); } }); });
+        box.appendChild(off); box.appendChild(msg); return;
+      }
+      box.appendChild(el('p', 'hmrd-p', 'Add a second lock. After your password we ask for a 6-digit code from an authenticator app on your phone, so a stolen password is not enough to get in.'));
+      var on = btn('hmrd-ghost', 'Turn on two-step login'); box.appendChild(on); box.appendChild(msg);
+      on.addEventListener('click', function () {
+        on.disabled = true; msg.textContent = 'Setting up...';
+        A.mfa.enroll().then(function (r) {
+          if (r.error || !r.data) { on.disabled = false; msg.textContent = r.error && /not enabled|disabled/i.test(String(r.error.message || '')) ? 'Two-step login is not switched on for our account service yet. We are on it.' : A.say(r.error); return; }
+          box.textContent = ''; var d = r.data, t = d.totp || {};
+          box.appendChild(el('p', 'hmrd-p', '1. Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password, and others all work).'));
+          box.appendChild(el('p', 'hmrd-p', '2. Scan this square with the app. Or type this key into the app by hand:'));
+          if (t.qr_code && /^data:image\/svg\+xml/.test(t.qr_code)) { var im = el('img', 'hmrd-qr'); im.alt = 'Square code to scan with your authenticator app'; im.src = t.qr_code; box.appendChild(im); }
+          box.appendChild(el('p', 'hmrd-p hmrd-code', t.secret || ''));
+          box.appendChild(el('p', 'hmrd-p', '3. Type the 6-digit code the app shows now.'));
+          var f = el('form', 'hmrd-about'); f.noValidate = true; var cf = codeField(f); var m2 = el('p', 'hmrd-msg'); m2.setAttribute('role', 'status'); f.appendChild(m2);
+          var ok = btn('hmrd-save', 'Turn it on'); ok.type = 'submit'; f.appendChild(ok); box.appendChild(f);
+          var no = btn('hmrd-link', 'Not now'); no.addEventListener('click', function () { A.mfa.off(d.id).then(function () { twoStep(A, box); }); }); box.appendChild(no);
+          f.addEventListener('submit', function (ev) { ev.preventDefault(); if (!/^\d{6}$/.test(cf.value.replace(/\s+/g, ''))) { m2.textContent = 'Type the 6 digits from your authenticator app.'; cf.focus(); return; } ok.disabled = true; m2.textContent = 'Checking the code...'; A.mfa.verify(d.id, cf.value).then(function (v) { ok.disabled = false; if (v.error) { m2.textContent = A.say(v.error); cf.select(); return; } mfaState = 'ok'; toast('Two-step login is on.'); twoStep(A, box); }); });
+          try { cf.focus({ preventScroll: true }); } catch (e) { }
+        });
+      });
+    });
+  }
+  // v1.10 (Leo, Nov 28): after logging in, a Welcome page that says what just happened
+  function welcome(b) {
+    var A = window.HMRAuth; if (!A || !A.user) { show('login'); return; }
+    var site = String(location.hostname || 'this site').replace(/^www\./, '');
+    b.appendChild(el('p', 'hmrd-who', 'Welcome, ' + A.name()));
+    b.appendChild(el('p', 'hmrd-p', 'You are logged in. Here is what just happened:'));
+    var ul = el('ul', 'hmrd-ul');
+    [ 'You are logged in on ' + site + '. The top of this dashboard now says "Logged in as ' + A.name() + '", so you can always tell.',
+      'Your one free account works on every ' + ACSITES + '. Each site is its own door: log in there with the same email and password.',
+      'The microphone has no two-minute limit for you now. Talk as long as you like.',
+      /(^|\.)claudebomb\.com$/i.test(location.hostname) ? 'Here on claudebomb.com your saved prompts and your votes go with your account.' : '',
+      'It is free. No ads, no paid tiers, and the same access for everybody.'
+    ].forEach(function (t) { if (t) ul.appendChild(el('li', '', t)); });
+    b.appendChild(ul);
+    if (!A.hasName()) b.appendChild(el('p', 'hmrd-p', 'You have no username yet, so we are using the start of your email. Choose one in Your account.'));
+    var r = el('div', 'hmrd-btns');
+    var t = btn('hmrd-save', 'Show me around'); t.addEventListener('click', function () { tour(true); }); r.appendChild(t);
+    var fsb = fullBtn(); if (fsb) r.appendChild(fsb);
+    var ac = btn('hmrd-ghost', 'Your account and two-step login'); ac.addEventListener('click', function () { show('login'); }); r.appendChild(ac);
+    var go = btn('hmrd-ghost', 'Go to the dashboard'); go.addEventListener('click', function () { show('home'); }); r.appendChild(go);
+    b.appendChild(r);
+    if (lsGet(TOUR_KEY) !== '1') setTimeout(function () { if (view === 'welcome' && dash && !dash.hidden && !tourOn) tour(false); }, 1400);
+  }
+  // v1.10 (Leo, Nov 28): "an option to go full screen and say that it's recommended"
+  function fullBtn() {
+    var rq = root.requestFullscreen || root.webkitRequestFullscreen; if (!rq) return null;
+    var on = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+    var b = btn('hmrd-ghost', on ? 'Leave full screen' : 'Go full screen (recommended)');
+    b.addEventListener('click', function () { try { if (doc.fullscreenElement || doc.webkitFullscreenElement) { (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); b.textContent = 'Go full screen (recommended)'; } else { var p = rq.call(root); b.textContent = 'Leave full screen'; if (p && p.catch) p.catch(function () { b.textContent = 'Go full screen (recommended)'; }); } } catch (e) { } });
+    return b;
+  }
+  // v1.10 (Leo, Nov 28): the welcome tour. It runs by itself: a pointer moves over the real buttons and a card says what each does.
+  var tourOn = false;
+  function tour(asked) {
+    if (tourOn) return; tourOn = true; show('home');
+    var steps = [
+      ['#hmr-hmr', 'The ELV8 button', 'This button is on every site in the family. It opens and closes this dashboard.'],
+      ['.hmrd-login', authUser() ? 'You are logged in' : 'Log in and Sign up', authUser() ? 'The top of the dashboard shows your username. Tap it for your account, your username, and two-step login.' : 'Sign up is free. Once you log in, this spot shows your username.'],
+      ['.hmrd-row', 'Quick buttons', 'Share this page, jump to the top, make the text bigger, or switch to night colors.'],
+      ['.hmrd-tile[data-t="studio"],.hmrd-go .hmrd-tile', 'Make the site yours', 'The studio changes colors, type, and layout for you alone. Nothing changes for anybody else.'],
+      ['.hmrd-go .hmrd-tile:nth-child(2)', 'Give us direction', 'Tell us what works and what does not. We read it and we build from it.'],
+      ['#hmr-speak', 'The microphone', 'Press it and talk. Your words show as you say them. Logged in, there is no time limit.'],
+      ['#hmr-react,.hmr-rxbtn', 'React', 'Tap React, then tap any spot on the page to tell us how that spot makes you feel.'],
+      ['.hmrd-go .hmrd-tile:nth-child(4)', 'Places', 'Jump around this page, or visit the other sites in the family.']
+    ];
+    var lay = ui(el('div', 'hmrt')), ring = el('div', 'hmrt-ring'), ptr = el('div', 'hmrt-ptr'), card = el('div', 'hmrt-card');
+    ptr.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L9.6 19z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Welcome tour'); card.setAttribute('aria-live', 'polite');
+    lay.appendChild(ring); lay.appendChild(ptr); lay.appendChild(card); doc.body.appendChild(lay);
+    ptr.style.left = (innerWidth / 2) + 'px'; ptr.style.top = (innerHeight / 2) + 'px';
+    var i = -1, timer = null, paused = false;
+    function find(sel) { var list = sel.split(','); for (var k = 0; k < list.length; k++) { var n = null; try { n = doc.querySelector(list[k]); } catch (e) { } if (n && n.getBoundingClientRect().width > 0) return n; } return null; }
+    function end(off) { clearTimeout(timer); tourOn = false; if (off) lsSet(TOUR_KEY, '1'); lay.remove(); doc.removeEventListener('keydown', key, true); window.removeEventListener('resize', place); if (off) toast('Done. You can start the tour any time from Your account.'); refocus(); }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); end(false); } }
+    function place() {
+      var st = steps[i], n = st && find(st[0]); if (!n) return false;
+      try { n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { }
+      var r = n.getBoundingClientRect(), pad = 6;
+      ring.style.left = (r.left - pad) + 'px'; ring.style.top = (r.top - pad) + 'px'; ring.style.width = (r.width + pad * 2) + 'px'; ring.style.height = (r.height + pad * 2) + 'px';
+      ptr.style.left = (r.left + Math.min(r.width * .5, 90)) + 'px'; ptr.style.top = (r.top + r.height * .5) + 'px';
+      ptr.classList.remove('tap'); setTimeout(function () { ptr.classList.add('tap'); }, rm() ? 0 : 950);
+      var mid = r.top + r.height / 2; card.style.top = ''; card.style.bottom = '';
+      if (mid > innerHeight / 2) card.style.top = '12px'; else card.style.bottom = '12px';
+      return true;
+    }
+    function draw() {
+      var st = steps[i]; card.textContent = '';
+      card.appendChild(el('p', 'n', 'Welcome tour, ' + (i + 1) + ' of ' + steps.length));
+      card.appendChild(el('h3', '', st[1])); card.appendChild(el('p', '', st[2]));
+      var r = el('div', 'r'), last = i === steps.length - 1;
+      var nx = btn('pri', last ? 'Finish' : 'Next'); nx.addEventListener('click', function () { if (last) end(false); else next(); }); r.appendChild(nx);
+      var pz = btn('', paused ? 'Play' : 'Pause'); pz.addEventListener('click', function () { paused = !paused; pz.textContent = paused ? 'Play' : 'Pause'; clearTimeout(timer); if (!paused) arm(); }); r.appendChild(pz);
+      var la = btn('', 'Show me again later'); la.addEventListener('click', function () { end(false); }); r.appendChild(la);
+      var no = btn('', 'Don\'t show me again'); no.addEventListener('click', function () { end(true); }); r.appendChild(no);
+      card.appendChild(r); if (asked || i > 0) { try { nx.focus({ preventScroll: true }); } catch (e) { } }
+    }
+    function arm() { clearTimeout(timer); if (!paused) timer = setTimeout(function () { if (i >= steps.length - 1) return; next(); }, 6500); }
+    function next() { var guard = 0; do { i++; guard++; } while (i < steps.length && !find(steps[i][0]) && guard < 20); if (i >= steps.length) { end(false); return; } place(); draw(); arm(); }
+    doc.addEventListener('keydown', key, true); window.addEventListener('resize', place);
+    setTimeout(next, 250);
+  }
   function acctBox(box) {
     box.appendChild(el('p', 'hmrd-p', 'Loading your account...'));
     loadAuth(function (A) {
@@ -736,10 +879,49 @@
           return;
         }
         if (A.user) {
-          box.appendChild(el('p', 'hmrd-p', 'You are logged in as ' + A.user.email + '.'));
-          box.appendChild(el('p', 'hmrd-p', 'This one free account works on every ' + ACSITES + '. On another of our sites, log in there with the same email and password.'));
-          var out = btn('hmrd-save', 'Log out'); out.addEventListener('click', function () { out.disabled = true; A.signOut().then(function () { toast('Logged out on this site.'); }); });
-          box.appendChild(out); return;
+          if (mfaState === null) { mfaState = 'check'; A.mfa.needed().then(function (n) { mfaState = n ? 'need' : 'ok'; if (box.isConnected) draw(); if (!n && justIn) { justIn = false; show('welcome'); } }); }
+          if (mfaState === 'check') { box.appendChild(el('p', 'hmrd-p', 'Checking your account...')); return; }
+          if (mfaState === 'need') {
+            box.appendChild(el('p', 'hmrd-who', 'One more step'));
+            box.appendChild(el('p', 'hmrd-p', 'This account has two-step login on. Open your authenticator app and type the 6-digit code it shows for ' + FAM + '.'));
+            var cf = codeField(f); f.appendChild(msg); var vb = btn('hmrd-save', 'Finish logging in'); vb.type = 'submit'; f.appendChild(vb); box.appendChild(f);
+            var cancel = btn('hmrd-link', 'Cancel and log out'); cancel.addEventListener('click', function () { mfaState = null; A.signOut(); }); box.appendChild(cancel);
+            f.addEventListener('submit', function (ev) {
+              ev.preventDefault(); if (!/^\d{6}$/.test(cf.value.replace(/\s+/g, ''))) { msg.textContent = 'Type the 6 digits from your authenticator app.'; cf.focus(); return; }
+              vb.disabled = true; msg.textContent = 'Checking the code...';
+              A.mfa.factors().then(function (fs) { if (!fs.length) return { error: { message: 'factor missing' } }; return A.mfa.verify(fs[0].id, cf.value); }).then(function (r) {
+                vb.disabled = false; if (r.error) { msg.textContent = A.say(r.error); cf.select(); return; }
+                mfaState = 'ok'; justIn = false; toast('Logged in.'); show('welcome');
+              });
+            });
+            try { cf.focus({ preventScroll: true }); } catch (e) { }
+            return;
+          }
+          box.appendChild(el('p', 'hmrd-who', 'Logged in as ' + A.name()));
+          box.appendChild(el('p', 'hmrd-p', 'Email: ' + A.user.email + '. This one free account works on every ' + ACSITES + '. Each site is its own door: log in there with the same email and password.'));
+          // username
+          var nf = el('form', 'hmrd-about'); nf.noValidate = true; var nm = field(nf, 'username', A.hasName() ? 'Your username' : 'Choose your username', 'text', 'username'); nm.value = A.hasName() ? A.name() : ''; nm.maxLength = 24; nm.autocapitalize = 'off'; nm.spellcheck = false;
+          var nmsg = el('p', 'hmrd-msg'); nmsg.setAttribute('role', 'status'); nf.appendChild(nmsg); var nb = btn('hmrd-ghost', A.hasName() ? 'Change username' : 'Save username'); nb.type = 'submit'; nf.appendChild(nb); box.appendChild(nf);
+          nf.addEventListener('submit', function (ev) { ev.preventDefault(); var v = nm.value.trim(); if (!A.okName(v)) { nmsg.textContent = NAME_RULE; nm.focus(); return; } nb.disabled = true; nmsg.textContent = 'Saving...'; A.setName(v).then(function (r) { nb.disabled = false; if (r.error) nmsg.textContent = A.say(r.error); else { toast('Your username is ' + v + '.'); hdAuth(); } }); });
+          // two-step login
+          box.appendChild(el('h3', 'hmrd-sub', 'Two-step login (optional)'));
+          var tw = el('div'); box.appendChild(tw); twoStep(A, tw);
+          var row = el('div', 'hmrd-btns');
+          var tb = btn('hmrd-ghost', 'Show me around'); tb.addEventListener('click', function () { tour(true); }); row.appendChild(tb);
+          var out = btn('hmrd-ghost', 'Log out'); out.addEventListener('click', function () { out.disabled = true; mfaState = null; A.signOut().then(function () { toast('Logged out on this site.'); }); }); row.appendChild(out);
+          box.appendChild(row); return;
+        }
+        mfaState = null;
+        if (pending) {
+          box.appendChild(el('p', 'hmrd-who', 'One step left: confirm your email'));
+          box.appendChild(el('p', 'hmrd-p', 'We sent a link to ' + pending + '. Open that email and tap the link. It brings you back here, logged in. This check keeps accounts in the hands of real people.'));
+          box.appendChild(el('p', 'hmrd-p', 'No email after a few minutes? Look in spam or junk, then send it again.'));
+          var pm = el('p', 'hmrd-msg'); pm.setAttribute('role', 'status'); box.appendChild(pm);
+          var pr = el('div', 'hmrd-btns'), again = btn('hmrd-ghost', 'Send the email again'), done = btn('hmrd-save', 'I tapped the link. Log me in');
+          again.addEventListener('click', function () { again.disabled = true; pm.textContent = 'Sending...'; A.resend(pending).then(function (r) { again.disabled = false; pm.textContent = r.error ? A.say(r.error) : 'Sent again to ' + pending + '.'; }); });
+          done.addEventListener('click', function () { lastEmail = pending; pending = ''; acctMode = 'in'; draw(); var i = box.querySelector('input[type=password]'); if (i) i.focus(); });
+          var wrong = btn('hmrd-link', 'Wrong email? Start over'); wrong.addEventListener('click', function () { pending = ''; acctMode = 'up'; draw(); });
+          pr.appendChild(done); pr.appendChild(again); box.appendChild(pr); box.appendChild(wrong); return;
         }
         var up = acctMode === 'up';
         // v1.8 (Leo, Nov 26): Log in and Create account sit side by side at the top, so a new visitor sees how to sign up right away
@@ -751,21 +933,30 @@
         });
         box.appendChild(seg);
         box.appendChild(el('p', 'hmrd-p', up ? 'Create one free account for every ' + ACSITES + '.' : 'Log in with your ' + ACCT + '. The same email and password work on every ' + ACSITES + '.'));
-        var em = field(f, 'email', 'Email', 'email', 'email');
+        var un = null; if (up) { un = field(f, 'username', 'Username (what we call you; capital letters are fine)', 'text', 'username'); un.maxLength = 24; un.autocapitalize = 'off'; un.spellcheck = false; }
+        var em = field(f, 'email', 'Email', 'email', 'email'); if (lastEmail) em.value = lastEmail;
         var pw = field(f, 'password', up ? 'Password (at least 8 characters)' : 'Password', 'password', up ? 'new-password' : 'current-password');
         f.appendChild(msg);
         var go = btn('hmrd-save', up ? 'Create account' : 'Log in'); go.type = 'submit'; f.appendChild(go);
         box.appendChild(f);
         f.addEventListener('submit', function (ev) {
-          ev.preventDefault(); var e = em.value.trim();
+          ev.preventDefault(); var e = em.value.trim(), uname = un ? un.value.trim() : '';
+          if (up && !A.okName(uname)) { msg.textContent = NAME_RULE; un.focus(); return; }
           if (!okEmail(e)) { msg.textContent = 'That email does not look right. Check it and try again.'; em.focus(); return; }
           if (pw.value.length < (up ? 8 : 1)) { msg.textContent = up ? 'Use a password with at least 8 characters.' : 'Enter your password.'; pw.focus(); return; }
           go.disabled = true; msg.textContent = up ? 'Creating your account...' : 'Logging in...';
-          (up ? A.signUp(e, pw.value) : A.signIn(e, pw.value)).then(function (r) {
+          lastEmail = e; justIn = true;
+          (up ? A.signUp(e, pw.value, uname) : A.signIn(e, pw.value)).then(function (r) {
             go.disabled = false;
-            if (r.error) { msg.textContent = A.say(r.error); return; }
-            if (up && !(r.data && r.data.session)) { acctMode = 'in'; draw(); box.querySelector('.hmrd-msg').textContent = 'Almost done. Open the link we emailed to ' + e + ', then log in here.'; return; }
-            toast(up ? 'Account created. You are logged in.' : 'Logged in.');
+            if (r.error) {
+              justIn = false; msg.textContent = A.say(r.error);
+              if (/not confirmed/i.test(String(r.error.message || ''))) { pending = e; draw(); }
+              else if (/already/i.test(String(r.error.message || ''))) { acctMode = 'in'; draw(); box.querySelector('.hmrd-msg').textContent = A.say(r.error); var p2 = box.querySelector('input[type=password]'); if (p2) p2.focus(); }
+              return;
+            }
+            if (up && !(r.data && r.data.session)) { justIn = false; pending = e; draw(); return; }
+            toast(up ? 'Account created. You are logged in as ' + (uname || A.name()) + '.' : 'Logged in.');
+            // the Welcome page opens from draw() once the two-step check has answered
           });
         });
         if (!up) {
@@ -921,15 +1112,12 @@
     if (back) focusBack();
   }
   function focusBack() { var b = doc.getElementById('hmr-hmr') || lastFocus; try { if (b) b.focus({ preventScroll: true }); } catch (e) { } }
-  function dragHint() {
-    if (lsGet(DRAG_KEY) === '1' || dash.querySelector('.hmrd-dhint')) return;
-    var h = el('p', 'hmrd-dhint', 'You can grab this and move it anywhere: drag the top bar.');
-    dash.insertBefore(h, dash._body);
-  }
+  function dragHint() { }   // v1.10 (Leo, Nov 28): no "You can grab this and move it anywhere" line
   function open(v) {
+    if (v === 'signup') { acctMode = 'up'; v = 'login'; } else if (v === 'login' && !authUser()) acctMode = 'in';
     build(); dragHint(); closeStudio(false); var D = dock(); if (D.closeOthers) D.closeOthers('dash');
     if (doc.activeElement && !(dash.contains(doc.activeElement))) lastFocus = doc.activeElement;
-    show(v || 'home'); dash.hidden = false; veil.hidden = false;
+    show(v || 'home'); dash.hidden = false; veil.hidden = false; if (hasToken() || window.HMRAuth) watchAuth();
     var b = doc.getElementById('hmr-hmr'); if (b) b.setAttribute('aria-expanded', 'true');
     requestAnimationFrame(function () { dash.classList.add('on'); veil.classList.add('on'); try { (dash.querySelector('.hmrd-intro .pri') || dash.querySelector('.hmrd-act') || dash.querySelector('button')).focus({ preventScroll: true }); } catch (e) { } });
   }
