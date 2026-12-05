@@ -1,4 +1,4 @@
-/* ELV8 dock v6.11.2 (Dec 5, Leo's 12:59 recording): the end-of-page line reads "elevating ecosystem of websites" with no heart. Before that: v6.11.1 (Dec 5, Leo's 12:59 recording): the centre button reads DASH. Before that: v6.11.0 (Dec 5, Leo's Nov 28 review, recording 2026-11-28T1138): loads dash v1.10 (Log in and Sign up side by side, "Logged in as" and the username,
+/* ELV8 dock v6.12.0 (Dec 5, Leo's 12:59 recording): Stop ends the microphone for sure (stop, then abort, then unhook); a color palette picked in the studio now colors a layout too. Before that: v6.11.2 (Dec 5, Leo's 12:59 recording): the end-of-page line reads "elevating ecosystem of websites" with no heart. Before that: v6.11.1 (Dec 5, Leo's 12:59 recording): the centre button reads DASH. Before that: v6.11.0 (Dec 5, Leo's Nov 28 review, recording 2026-11-28T1138): loads dash v1.10 (Log in and Sign up side by side, "Logged in as" and the username,
    a Welcome page after logging in, two-step login, the welcome tour); the microphone's words are "Do us a big favor. Give us direction."
    (was ELV8 dock v6.10.2 (Nov 27, Leo's 17:57Z review, his latest word): ONE button standard on every site: React on the left, ELV8 in the middle, the mic on the right;
    no browser back / forward buttons and no layout choices or Shuffle. No "always free" line under the ribbon or in the mic window.
@@ -1502,7 +1502,7 @@
   // v6.5: the HMR button opens the HMR family experience dashboard (hmr-dash.js, same folder as this file, loaded on first press)
   var hmrBtn = mkPill('hmr-hmrbtn', 'hmr-hmr', 'DASH: open your elevating dashboard', '<span class="hmr-hmrt">DASH</span>');
   hmrBtn.title = 'DASH: your dashboard'; hmrBtn.setAttribute('aria-haspopup', 'dialog'); hmrBtn.setAttribute('aria-expanded', 'false'); hmrBtn.setAttribute('aria-controls', 'hmr-dash');
-  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.11.2'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
+  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.12.0'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
   var dashState = 0, dashWait = [];   // 0 not loaded, 1 loading, 2 ready, 3 failed
   function loadDash(cb) {
     if (window.HMRDash) { dashState = 2; if (cb) cb(); return; }
@@ -1571,6 +1571,16 @@
 
   // ---- speech to text: a transcript you can edit, never cleared by an error
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // v6.12 (Leo, Dec 5: "the stop button's not working"): Stop must stop for sure. Some browsers (Safari on iPad and iPhone) can keep a session
+  //   alive after stop(), still sending words. endRec() asks politely with stop(), then abort()s after 700 ms, and after 1.5 s unhooks the session
+  //   so nothing more can reach the box. recLive() says whether words from this session may still be written.
+  function endRec(r) {
+    if (!r || r.__end) return; r.__end = Date.now();
+    try { r.stop(); } catch (e) { }
+    setTimeout(function () { if (!r.__done) { try { r.abort(); } catch (e) { } } }, 700);
+    setTimeout(function () { if (!r.__done) { r.__done = 1; var oe = r.onend; r.onresult = null; r.onerror = null; r.onend = null; try { r.abort(); } catch (e) { } if (oe) { try { oe.call(r); } catch (e) { } } } }, 1500);
+  }
+  function recLive(r) { return !!r && !r.__done && (!r.__end || Date.now() - r.__end < 1200); }
   function makeMic(ta, btn, stat, onChange, idleText) {
     var rec = null, want = false, interim = '', fails = 0, api = {};
     var ICO = function (on_) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (on_ ? '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>' : '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>') + '</svg>'; };
@@ -1582,8 +1592,10 @@
     if (!SR) { btn.hidden = true; api.stop = function () { }; return api; }
     function begin() {
       try {
-        rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
+        var old = rec; if (old && !old.__done) { old.onresult = null; old.onerror = null; old.onend = null; old.__done = 1; try { old.abort(); } catch (e) { } }
+        var me = rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
         rec.onresult = function (ev) {
+          if (me !== rec || !recLive(me)) return;
           fails = 0; strip(); var fin = '', itm = '';
           for (var i = ev.resultIndex; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else itm += r[0].transcript; }
           if (fin.trim()) { ta.value += sep() + fin.trim(); }
@@ -1597,13 +1609,14 @@
           else if (er === 'network') { fails++; if (fails >= 3) { want = false; say('Voice typing lost its connection. Your words are saved. Tap the microphone to try again.'); } }
         };
         rec.onend = function () {
+          me.__done = 1; if (me !== rec) return;
           interim = ''; changed();   // whatever was heard stays as text
-          if (want) setTimeout(function () { if (want) begin(); }, 250); else { label(false); if (!/blocked|found|connection/.test(stat ? stat.textContent : '')) say(ta.value ? 'Stopped. Your words are saved.' : (idleText || '')); }
+          if (want) setTimeout(function () { if (want && me === rec) begin(); }, 250); else { label(false); if (!/blocked|found|connection/.test(stat ? stat.textContent : '')) say(ta.value ? 'Stopped. Your words are saved.' : (idleText || '')); }
         };
         rec.start(); label(true); say('Listening.');
       } catch (e) { want = false; label(false); say('Voice typing could not start. You can type instead.'); }
     }
-    api.stop = function () { want = false; try { if (rec) rec.stop(); } catch (e) { } label(false); };
+    api.stop = function () { want = false; endRec(rec); label(false); if (!/blocked|found|connection/.test(stat ? stat.textContent : '')) say(ta.value ? 'Stopped. Your words are saved.' : (idleText || '')); };
     api.on = function () { return want; };
     btn.addEventListener('click', function () { if (want) { api.stop(); } else { want = true; fails = 0; begin(); } });
     ta.addEventListener('input', function () { interim = ''; });
@@ -1785,11 +1798,15 @@
   }
   function spBegin() {
     if (!sp || !sp.want) return;
-    var r;
+    var r, old = sp.rec;
+    if (old && !old.__done) {   // v6.12: a session that is still closing is cut off first, its words kept
+      old.onresult = null; old.onerror = null; old.onend = null; old.__done = 1; try { old.abort(); } catch (e) { }
+      sp.rec = null; sp.committed = spText(); sp.sess = ''; sp.raw = ''; sp.ign = '';
+    }
     try {
       r = new SR(); r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US'; try { r.maxAlternatives = 1; } catch (e) { }
       r.onresult = function (ev) {
-        if (sp.rec !== r) return; sp.fails = 0; var raw = '';
+        if (sp.rec !== r || !recLive(r)) return; sp.fails = 0; var raw = '';
         for (var i = 0; i < ev.results.length; i++) { var t = ev.results[i][0].transcript; raw += (raw && !/^\s/.test(t) && !/\s$/.test(raw) ? ' ' : '') + t; }
         sp.raw = raw; sp.sess = (sp.ign && raw.indexOf(sp.ign) === 0 ? raw.slice(sp.ign.length) : raw).trim(); spPaint();
       };
@@ -1802,7 +1819,7 @@
       };
       r.onstart = function () { if (sp.rec === r) sp.auto = false; };
       r.onend = function () {
-        if (sp.rec !== r) return; sp.rec = null; sp.committed = spText(); sp.sess = ''; sp.raw = ''; sp.ign = ''; spPaint();
+        r.__done = 1; if (sp.rec !== r) return; sp.rec = null; sp.committed = spText(); sp.sess = ''; sp.raw = ''; sp.ign = ''; spPaint();
         if (sp.want) {
           sp.quick = (Date.now() - sp.startedAt < 1200) ? sp.quick + 1 : 0;
           if (sp.quick >= 6) { sp.want = false; spShow(); spSay('Voice typing keeps stopping on this device. Your words are saved. Tap the mic in the box, or use your keyboard\'s mic button.'); return; }
@@ -1817,7 +1834,7 @@
       else spSay('Voice typing could not start. You can type instead, or use your keyboard\'s mic button.');
     }
   }
-  function spPause() { if (!sp) return; sp.want = false; var r = sp.rec; try { if (r) r.stop(); } catch (e) { } spShow(); }
+  function spPause() { if (!sp) return; var was = sp.want; sp.want = false; endRec(sp.rec); spShow(); if (was && !/blocked|found|connection|stopping/.test(sp.mst.textContent)) spSay(sp.ta.value ? 'Paused. Your words are saved.' : ''); }
   // v6.5.9: drag the Speak card anywhere by its top line (mouse or finger). The spot is kept for this page view.
   var SPDRAG = 'hmr-spk-drag-hint';
   function spDraggable(card, handle) {
@@ -2576,13 +2593,14 @@
     ['Sage', '#f1f4ee', '#fbfdf9', '#dfe6d8', '#1f2a1b', '#526148', '#3f7a2a'], ['Ice', '#f0fafe', '#ffffff', '#d6eef8', '#0d2a38', '#3d6275', '#0b79b3'],
     ['Mono Ink', '#ffffff', '#f4f4f5', '#e4e4e7', '#111114', '#52525b', '#111114'], ['Apricot Sky', '#fffaf3', '#ffffff', '#fdebd3', '#2b1b0c', '#6c5338', '#bf5b04']
   ];
-  var PALS = PAL_RAW.map(function (r) {
+  function mkPal(r) {
     var dark = relLum(r[1]) < .2, bg = r[1], s1 = r[2], s2 = r[3], ac0 = r[6];
     var surfs = [bg, s1, s2, mixc(bg, ac0, .2), mixc(s1, ac0, .22)];   // plain, card, nested card, behind a dot or grid pattern, hero gradient end
     var tx = fixFg(r[4], surfs, 7, dark), mu = fixFg(r[5], surfs, 4.5, dark), ac = fixFg(ac0, surfs, 4.5, dark);
     var onAc = contrastOf('#000000', ac) >= contrastOf('#ffffff', ac) ? '#000000' : '#ffffff';
     return { n: r[0], dark: dark, bg: bg, s1: s1, s2: s2, tx: tx, mu: mu, ac: ac, onAc: onAc, adj: tx !== r[4].toLowerCase() || mu !== r[5].toLowerCase() || ac !== r[6].toLowerCase(), surfs: surfs };
-  });
+  }
+  var PALS = PAL_RAW.map(mkPal);
   var SYSF = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
   var FONTS = [
     ['Clean sans', SYSF, SYSF, 700, 'none', '0'], ['Georgia classic', 'Georgia,"Times New Roman",serif', SYSF, 700, 'none', '0'], ['All Georgia', 'Georgia,"Times New Roman",serif', 'Georgia,"Times New Roman",serif', 700, 'none', '0'],
@@ -2800,12 +2818,27 @@
     genStop(); gen.on = false; if (gen.host.parentNode) gen.host.parentNode.removeChild(gen.host); root.classList.remove('hmr-gen-on');
   }
   function themeById(id) { if (!id) return null; if (/^g:\d{1,10}$/.test(id)) { var sd = +id.slice(2); return sd > 0 && sd < 4294967296 ? genTheme(sd) : null; } return THEME_BY_ID[id] || null; }
+  // v6.12 (Leo, Dec 5: "none of the colors are working"): a palette picked in the studio's Colors tab used to change only the page as built,
+  //   so with a layout on nothing seemed to happen. Now the layout takes that palette too. "Original" gives the layout its own colors back.
+  var genPalId = '';
+  function studioPal() {
+    try {
+      var D = window.HMRDash, id = D && D.state ? D.state().pal : ''; if (!id) return null;
+      var a = D.palettes(), p = null; for (var i = 0; i < a.length; i++) if (a[i].id === id) p = a[i];
+      if (!p) return null; var o = mkPal([p.name, p.bg, p.surface, p.surface2, p.text, p.muted, p.accent]); o.sid = id; return o;
+    } catch (e) { return null; }
+  }
   function applyTheme() {
     var t = themeById(dx.th);
-    if (!t) { dxNote = ''; genHide(); root.removeAttribute('data-hmr-theme'); return; }
+    if (!t) { dxNote = ''; genPalId = ''; genHide(); root.removeAttribute('data-hmr-theme'); return; }
     if (!doc.body) return;
+    var sp2 = t.gen ? studioPal() : null; genPalId = sp2 ? sp2.sid : '';
+    if (sp2) { var t2 = {}; for (var k in t) t2[k] = t[k]; t2.pal = sp2; t = t2; }
     if (genShow(t)) root.setAttribute('data-hmr-theme', t.id); else root.removeAttribute('data-hmr-theme');
   }
+  window.addEventListener('hmr-look', function (e) {
+    try { if (!gen || !gen.on || !dx.th) return; var id = (e && e.detail && e.detail.pal) || ''; if (id !== genPalId) applyTheme(); } catch (x) { }
+  });
   styleEl.textContent += 'html.hmr-gen-on,html.hmr-gen-on body{overflow:hidden!important}';
   // (the starting design is chosen further down, once the saved view and the site default are defined)
 

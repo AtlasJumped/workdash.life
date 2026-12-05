@@ -1,4 +1,4 @@
-/* ELV8 dash v1.10.2 (Dec 5): the ecosystem is written "elevating" in every visible line. Before that: v1.10.1 (Dec 5, Leo's 12:59 recording): the welcome tour waits for Next and never plays by itself; "DASH" names the button;
+/* ELV8 dash v1.11.0 (Dec 5, Leo's 12:59 recording): the dashboard closes only with its X, the DASH button, or Escape (no swipe-down close, which fired after scrolling inside it); it always fits the visible screen so the X is never under the browser bar; the studio keeps one size on every tab; picking a color keeps the palette row where it was; a palette also colors a layout. Before that: v1.10.2 (Dec 5): the ecosystem is written "elevating" in every visible line. Before that: v1.10.1 (Dec 5, Leo's 12:59 recording): the welcome tour waits for Next and never plays by itself; "DASH" names the button;
    the parent or grandparent question has no "Both". Before that: v1.10.0 (Dec 5, with dock v6.11.0; Leo's Nov 28 reviews, recordings 2026-11-28T1138 and T1643):
    Log in and Sign up sit side by side at the top; once logged in the top says "Logged in as" and the username.
    Creating an account asks for a username (capital letters allowed). After logging in a Welcome page says what just happened.
@@ -36,7 +36,7 @@
 (function () {
   'use strict';
   if (window.HMRDash && window.HMRDash.version >= 1) return;
-  var doc = document, root = doc.documentElement, VERSION = 1.10;
+  var doc = document, root = doc.documentElement, VERSION = 1.11;
   // v1.9 (Leo, Nov 26): the family name on every site is "the elevat.ing family of websites". HMR is not named on claudebomb.com or elevat.ing,
   //   so there the account is the elevat.ing family account; the HMR sites keep their account name until he picks one.
   var HIDEHMR = /(^|\.)(claudebomb\.com|elevat\.ing)$/i.test(location.hostname), HMRHOST = /(^|\.)(universemodel\.ai|hmrfamily\.life|hmrfascia\.life|hmr\.family|chronomath\.ai)$/i.test(location.hostname);
@@ -288,6 +288,7 @@
       (st.links ? 'body a' + NOTUI + '{text-decoration:underline!important;text-underline-offset:.18em!important;text-decoration-thickness:max(1px,.08em)!important}' : '') +
       (st.focus ? 'body :focus-visible' + NOTUI + '{outline:3px solid ' + (p ? p.accent : '#f59e0b') + '!important;outline-offset:3px!important;border-radius:4px}' : ''));
     root.toggleAttribute ? root.toggleAttribute('data-hmr-calm', !!st.calm) : null;
+    try { window.dispatchEvent(new CustomEvent('hmr-look', { detail: { pal: st.pal || '' } })); } catch (e) { }   // v1.11: a layout takes the palette too
   }
   function renderAll() { apply(); UIS.forEach(function (f) { try { f(); } catch (e) { } }); }
   var UIS = [];
@@ -407,7 +408,7 @@
     '.hmrs-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}.hmrs-tabs::-webkit-scrollbar{display:none}',
     '.hmrs-tab{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--d-line);background:transparent;font-weight:700;font-size:13.5px;color:var(--d-mut)}',
     '.hmrs-tab[aria-selected="true"]{background:#fff;color:#111;border-color:#fff}',
-    '.hmrs-pane{max-height:min(34vh,300px);overflow:auto;overscroll-behavior:contain;padding:2px 0 2px}',
+    '.hmrs-pane{height:min(34vh,240px);overflow:auto;overscroll-behavior:contain;padding:2px 0 2px}',   // v1.11 (Leo, Dec 5): one fixed size, whatever tab or choice
     '.hmrs-pane[hidden]{display:none}',
     '.hmrs-scroll{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:thin}',
     '.hmrs-pal{flex:none;scroll-snap-align:start;width:118px;padding:6px;border-radius:14px;border:2px solid transparent;background:var(--d-tile);text-align:left}',
@@ -470,7 +471,7 @@
   function build() {
     if (dash) return;
     cssVar('ui', CSS);
-    veil = ui(el('div', 'hmrd-veil')); veil.hidden = true; veil.addEventListener('click', function () { close(true); });
+    veil = ui(el('div', 'hmrd-veil')); veil.hidden = true;   // v1.11: a tap outside never closes the dashboard
     dash = ui(el('section', 'hmrd')); dash.id = 'hmr-dash'; dash.setAttribute('role', 'dialog'); dash.setAttribute('aria-modal', 'false');   // v1.9: the page behind stays usable; only the ELV8 button, X, Escape or a swipe down close it
     dash.setAttribute('aria-labelledby', 'hmrd-title'); dash.hidden = true;
     dash.appendChild(el('div', 'hmrd-grab'));
@@ -486,9 +487,8 @@
     var body = el('div', 'hmrd-body'); dash.appendChild(body);
     dash._h = h; dash._su = su; dash._li = li; dash._bk = bk; dash._logo = logo; dash._body = body;
     dash.addEventListener('keydown', trap);
-    // swipe the grab bar down to close on phones
-    var y0 = null; dash.addEventListener('touchstart', function (e) { if (body.scrollTop <= 0 && e.touches.length === 1) y0 = e.touches[0].clientY; else y0 = null; }, { passive: true });
-    dash.addEventListener('touchend', function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) close(true); y0 = null; }, { passive: true });
+    // v1.11 (Leo, Dec 5): no swipe-down close. It fired when he scrolled inside the dashboard and let go. Only the X, the DASH button, or Escape close it.
+    var y0 = null;
     // v1.5: drag the dashboard anywhere by its top bar (mouse or finger); the spot is kept for this page view
     (function () {
       var g = null, grab = dash.querySelector('.hmrd-grab');
@@ -541,6 +541,7 @@
     dash._h.textContent = ''; if (v === 'home') dash._h.textContent = TITLES.home; else { dash._h.appendChild(el('span', 'crumb', 'Dash › ')); dash._h.appendChild(doc.createTextNode(v === 'login' && authUser() ? 'Your account' : (TITLES[v] || ''))); }
     VIEWS[v](b);
     if (v !== 'home') { try { dash._bk.focus({ preventScroll: true }); } catch (e) { } }
+    try { if (!dash.hidden) setTimeout(fit, 0); } catch (e) { }
   }
   function sec(b, t) { b.appendChild(el('div', 'hmrd-sec', t)); }
   function act(k, label, fn, pressed) {
@@ -1047,7 +1048,7 @@
     p.appendChild(el('p', 'hmrs-note', C('studioIntro', 'Tap anything below. Your page changes right away, and your choice is saved in this browser.')));
     var sc = el('div', 'hmrs-scroll'); sc.setAttribute('role', 'group'); sc.setAttribute('aria-label', 'Color palettes'); p.appendChild(sc);
     function draw() {
-      sc.textContent = '';
+      var sl = sc.scrollLeft; sc.textContent = '';
       var o = btn('hmrs-pal hmrs-orig'); o.setAttribute('aria-pressed', st.pal ? 'false' : 'true'); var osw = el('div', 'sw', 'As built'); o.appendChild(osw); o.appendChild(el('b', '', 'Original')); o.appendChild(el('small', '', 'The colors this site was built with'));
       o.addEventListener('click', function () { st.pal = ''; save(); }); sc.appendChild(o);
       allPalettes().forEach(function (pl) {
@@ -1056,6 +1057,7 @@
         b.appendChild(sw); b.appendChild(el('b', '', pl.name)); b.appendChild(el('small', '', pl.mood || ''));
         b.addEventListener('click', function () { st.pal = pl.id; save(); }); sc.appendChild(b);
       });
+      try { sc.style.scrollSnapType = 'none'; sc.scrollLeft = sl; requestAnimationFrame(function () { sc.scrollLeft = sl; sc.style.scrollSnapType = ''; }); } catch (e) { }   // v1.11: the row stays where the person left it
     }
     UIS.push(draw); draw();
     var row = el('div', 'hmrs-tg'); row.style.marginTop = '4px'; p.appendChild(row); toggleBtn(row, TOGGLES[4]);
@@ -1076,7 +1078,7 @@
   }
   function comfortPane(p) { var row = el('div', 'hmrs-tg'); p.appendChild(row); TOGGLES.forEach(function (t) { toggleBtn(row, t); }); }
   function layoutsPane(p) {
-    p.appendChild(el('p', 'hmrs-note', 'Layouts rebuild this page in a brand new design with the same words. Colors above work on the page as built.'));
+    p.appendChild(el('p', 'hmrs-note', 'Layouts rebuild this page in a brand new design with the same words. A palette you pick under Colors is used here too.'));
     var D = dock(), w = el('div', 'hmrs-dx'); p.appendChild(w);
     try { var dx = D.designPanel && D.designPanel(); if (dx) w.appendChild(dx); else w.appendChild(el('p', '', 'Layouts are not available on this page.')); } catch (e) { w.appendChild(el('p', '', 'Layouts are not available on this page.')); }
   }
@@ -1119,7 +1121,32 @@
     if (doc.activeElement && !(dash.contains(doc.activeElement))) lastFocus = doc.activeElement;
     show(v || 'home'); dash.hidden = false; veil.hidden = false; if (hasToken() || window.HMRAuth) watchAuth();
     var b = doc.getElementById('hmr-hmr'); if (b) b.setAttribute('aria-expanded', 'true');
+    fitWatch(); setTimeout(fit, 0); setTimeout(fit, 340);
     requestAnimationFrame(function () { dash.classList.add('on'); veil.classList.add('on'); try { (dash.querySelector('.hmrd-intro .pri') || dash.querySelector('.hmrd-act') || dash.querySelector('button')).focus({ preventScroll: true }); } catch (e) { } });
+  }
+  // v1.11 (Leo, Dec 5: the X was cut off by the browser's top bar on a sideways iPad): keep the whole dashboard inside the part of the screen
+  //   that is really visible. The visual viewport is what the browser shows between its own bars and the keyboard.
+  var fitOn = false;
+  function fit() {
+    if (!dash || dash.hidden) return;
+    try {
+      var vv = window.visualViewport, top = vv ? vv.offsetTop : 0, H = vv ? vv.height : window.innerHeight, pad = 6;
+      var moved = dash.classList.contains('hmrd-moved');
+      if (!moved) dash.style.maxHeight = '';
+      var r = dash.getBoundingClientRect();
+      if (moved) {
+        var t = Math.max(top + pad, Math.min(r.top, top + H - 60)); if (Math.abs(t - r.top) > 1) dash.style.top = t + 'px';
+        dash.style.maxHeight = Math.max(160, top + H - t - pad) + 'px';
+      } else if (r.top < top + pad) {
+        dash.style.maxHeight = Math.max(160, Math.floor(r.height - (top + pad - r.top))) + 'px';
+      }
+    } catch (e) { }
+  }
+  function fitWatch() {
+    if (fitOn) return; fitOn = true;
+    var f = function () { fit(); setTimeout(fit, 350); };
+    window.addEventListener('resize', f); window.addEventListener('orientationchange', f);
+    try { if (window.visualViewport) { window.visualViewport.addEventListener('resize', f); window.visualViewport.addEventListener('scroll', fit); } } catch (e) { }
   }
   function close(back) {
     if (!dash || dash.hidden) return; dash.classList.remove('on'); veil.classList.remove('on');
