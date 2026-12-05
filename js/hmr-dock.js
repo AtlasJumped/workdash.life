@@ -1,4 +1,4 @@
-/* ELV8 dock v6.12.0 (Dec 5, Leo's 12:59 recording): Stop ends the microphone for sure (stop, then abort, then unhook); a color palette picked in the studio now colors a layout too. Before that: v6.11.2 (Dec 5, Leo's 12:59 recording): the end-of-page line reads "elevating ecosystem of websites" with no heart. Before that: v6.11.1 (Dec 5, Leo's 12:59 recording): the centre button reads DASH. Before that: v6.11.0 (Dec 5, Leo's Nov 28 review, recording 2026-11-28T1138): loads dash v1.10 (Log in and Sign up side by side, "Logged in as" and the username,
+/* ELV8 dock v6.12.1 (Dec 5, Leo's 14:19 recording): the mic button in a big text box sits inside the box (the box's wrapper was a few pixels taller than the box). Before that: v6.12.0 (Dec 5, Leo's 12:59 recording): Stop ends the microphone for sure (stop, then abort, then unhook); a color palette picked in the studio now colors a layout too. Before that: v6.11.2 (Dec 5, Leo's 12:59 recording): the end-of-page line reads "elevating ecosystem of websites" with no heart. Before that: v6.11.1 (Dec 5, Leo's 12:59 recording): the centre button reads DASH. Before that: v6.11.0 (Dec 5, Leo's Nov 28 review, recording 2026-11-28T1138): loads dash v1.10 (Log in and Sign up side by side, "Logged in as" and the username,
    a Welcome page after logging in, two-step login, the welcome tour); the microphone's words are "Do us a big favor. Give us direction."
    (was ELV8 dock v6.10.2 (Nov 27, Leo's 17:57Z review, his latest word): ONE button standard on every site: React on the left, ELV8 in the middle, the mic on the right;
    no browser back / forward buttons and no layout choices or Shuffle. No "always free" line under the ribbon or in the mic window.
@@ -1502,7 +1502,7 @@
   // v6.5: the HMR button opens the HMR family experience dashboard (hmr-dash.js, same folder as this file, loaded on first press)
   var hmrBtn = mkPill('hmr-hmrbtn', 'hmr-hmr', 'DASH: open your elevating dashboard', '<span class="hmr-hmrt">DASH</span>');
   hmrBtn.title = 'DASH: your dashboard'; hmrBtn.setAttribute('aria-haspopup', 'dialog'); hmrBtn.setAttribute('aria-expanded', 'false'); hmrBtn.setAttribute('aria-controls', 'hmr-dash');
-  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.12.0'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
+  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.12.1'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
   var dashState = 0, dashWait = [];   // 0 not loaded, 1 loading, 2 ready, 3 failed
   function loadDash(cb) {
     if (window.HMRDash) { dashState = 2; if (cb) cb(); return; }
@@ -3171,6 +3171,7 @@
       '.hmr-dock>.hmr-moved{position:fixed!important;margin:0!important;right:auto!important;bottom:auto!important;z-index:99991}',
       '.hmr-dock>.hmr-dragging{cursor:grabbing!important;transition:none!important;transform:none!important;box-shadow:0 0 0 4px #fff,0 12px 34px rgba(0,0,0,.55)!important}',
       '.hmr-mw{position:relative!important;max-width:100%}',
+      '.hmr-mw>textarea{display:block!important;vertical-align:top!important}',   // v6.12.1: no stray gap under a text box, so the mic stays inside it
       '.hmr-fmic{position:absolute;top:auto;bottom:6px;right:6px;z-index:2;width:30px;height:30px;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%;border:2px solid #fff;background:conic-gradient(from 210deg,#e0307a,#f59e0b,#22c55e,#06b6d4,#8b5cf6,#e0307a);color:#fff!important;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;touch-action:manipulation;line-height:1}',
       '.hmr-fmic.one{top:50%;bottom:auto;transform:translateY(-50%)}',
       '.hmr-fmic[hidden]{display:none!important}.hmr-fmic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}',

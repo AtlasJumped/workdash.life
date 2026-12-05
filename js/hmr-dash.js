@@ -1,4 +1,4 @@
-/* ELV8 dash v1.11.0 (Dec 5, Leo's 12:59 recording): the dashboard closes only with its X, the DASH button, or Escape (no swipe-down close, which fired after scrolling inside it); it always fits the visible screen so the X is never under the browser bar; the studio keeps one size on every tab; picking a color keeps the palette row where it was; a palette also colors a layout. Before that: v1.10.2 (Dec 5): the ecosystem is written "elevating" in every visible line. Before that: v1.10.1 (Dec 5, Leo's 12:59 recording): the welcome tour waits for Next and never plays by itself; "DASH" names the button;
+/* ELV8 dash v1.11.1 (Dec 5, Leo's 14:19 recording): Places lists the major initiatives of the elevating ecosystem of websites (live ones link; the rest say Coming). Before that: v1.11.0 (Dec 5, Leo's 12:59 recording): the dashboard closes only with its X, the DASH button, or Escape (no swipe-down close, which fired after scrolling inside it); it always fits the visible screen so the X is never under the browser bar; the studio keeps one size on every tab; picking a color keeps the palette row where it was; a palette also colors a layout. Before that: v1.10.2 (Dec 5): the ecosystem is written "elevating" in every visible line. Before that: v1.10.1 (Dec 5, Leo's 12:59 recording): the welcome tour waits for Next and never plays by itself; "DASH" names the button;
    the parent or grandparent question has no "Both". Before that: v1.10.0 (Dec 5, with dock v6.11.0; Leo's Nov 28 reviews, recordings 2026-11-28T1138 and T1643):
    Log in and Sign up sit side by side at the top; once logged in the top says "Logged in as" and the username.
    Creating an account asks for a username (capital letters allowed). After logging in a Welcome page says what just happened.
@@ -393,6 +393,7 @@
     '.hmrd-item{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border-radius:16px;border:1px solid var(--d-line);background:var(--d-tile);text-align:left;text-decoration:none;color:var(--d-fg)}',
     '.hmrd-item:hover{background:var(--d-tile2)}.hmrd-item .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);flex:none}',
     '.hmrd-item b{display:block;font-size:14.5px;font-weight:800}.hmrd-item small{display:block;font-size:12.5px;color:var(--d-mut);margin-top:2px}.hmrd-item .tx{flex:1;min-width:0}',
+    '.hmrd-item.soon{opacity:.72;cursor:default}',
     '.hmrd-item .here{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.14)}',
     '.hmrd-chips{display:flex;flex-wrap:wrap;gap:8px}.hmrd-chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--d-line);background:var(--d-tile);font-weight:700;font-size:13.5px}.hmrd-chip:hover{background:var(--d-tile2)}',
     '.hmrd-p{margin:0 2px 10px;color:var(--d-mut);font-size:13.5px;line-height:1.45}',
@@ -646,13 +647,18 @@
   }
   // v1.9 (Leo, Nov 26): the list is the elevat.ing family of websites. HMR sites and universemodel.ai are left out of it for now; on the HMR sites
   //   themselves the HMR sites are listed after the others.
+  // v1.11.1 (Leo, Dec 5, 14:19 recording): the major initiatives, on every site. u: where it lives until its own address is connected. soon: named, not linked yet.
   var SITES = [
-    { h: 'elevat.ing', n: 'elevat.ing', d: 'The home of the elevat.ing family of websites' },
-    { h: 'claudebomb.com', n: 'claudebomb.com', d: 'Set up your free personal AI dashboard' },
+    { h: 'elevat.ing', n: 'elevat.ing', d: 'The home of the elevating ecosystem of websites' },
+    { h: 'humanity.careers', n: 'humanity.careers', d: 'Learn and fix the job search, together', u: 'https://elevat.ing/humanity.careers/' },
+    { h: 'ilovedogs.dog', n: 'ilovedogs.dog', d: 'Can I play with your dog? A color code everyone knows' },
+    { h: 'funsies.fun', n: 'funsies.fun', d: 'Games, toys, and a page you can wreck' },
     { h: 'endgame.life', n: 'endgame.life', d: 'A look at life in 2036' },
     { h: 'reactionapp.life', n: 'reactionapp.life', d: 'Watch anything, keep your best reactions' },
-    { h: 'funsies.fun', n: 'funsies.fun', d: 'Games, toys, and a page you can wreck' },
-    { h: 'ilovedogs.dog', n: 'ilovedogs.dog', d: 'Collars that say whether a dog is friendly' }
+    { h: 'claudebomb.com', n: 'claudebomb.com', d: 'Set up your free personal AI dashboard' },
+    { h: 'couchhuddle.com', n: 'couchhuddle.com', d: 'Follow a football game together, even if you are new to it', soon: true },
+    { h: 'neverendingstory.world', n: 'neverendingstory.world', d: 'A story that keeps growing', soon: true },
+    { h: 'aiformyparents.com', n: 'aiformyparents.com', d: 'AI help for your parents', soon: true }
   ];
   if (HMRHOST) SITES = SITES.concat([
     { h: 'universemodel.ai', n: 'universemodel.ai', d: 'The Holistic Model of Reality' },
@@ -669,8 +675,11 @@
       hs.forEach(function (h) { l.appendChild(item('page', h.textContent.replace(/\s+/g, ' ').trim().slice(0, 70), '', then(function () { try { h.scrollIntoView({ behavior: rm() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { h.scrollIntoView(); } }))); });
       b.appendChild(l);
     }
-    sec(b, 'elevat.ing family of websites'); var l2 = el('div', 'hmrd-list');
-    SITES.forEach(function (s) { var a = item('globe', s.n, s.d, null, 'https://' + s.h + '/'); if (host() === s.h) { var hr = el('span', 'here', 'You\'re here'); a.appendChild(hr); a.setAttribute('aria-current', 'page'); } l2.appendChild(a); });
+    sec(b, 'elevating ecosystem of websites'); var l2 = el('div', 'hmrd-list');
+    SITES.forEach(function (s) {
+      if (s.soon) { var c = el('div', 'hmrd-item soon'); var ic = el('span', 'ic'); ic.innerHTML = svg('globe'); c.appendChild(ic); var tx = el('span', 'tx'); tx.appendChild(el('b', '', s.n)); tx.appendChild(el('small', '', s.d)); c.appendChild(tx); c.appendChild(el('span', 'here', 'Coming')); l2.appendChild(c); return; }
+      var a = item('globe', s.n, s.d, null, s.u || ('https://' + s.h + '/')); if (host() === s.h || (s.u && location.href.indexOf(s.u) === 0)) { var hr = el('span', 'here', 'You\'re here'); a.appendChild(hr); a.setAttribute('aria-current', 'page'); } l2.appendChild(a);
+    });
     b.appendChild(l2);
   }
   function settings(b) {
