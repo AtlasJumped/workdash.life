@@ -1,4 +1,4 @@
-/* ELV8 dash v1.11.1 (Dec 5, Leo's 14:19 recording): Places lists the major initiatives of the elevating ecosystem of websites (live ones link; the rest say Coming). Before that: v1.11.0 (Dec 5, Leo's 12:59 recording): the dashboard closes only with its X, the DASH button, or Escape (no swipe-down close, which fired after scrolling inside it); it always fits the visible screen so the X is never under the browser bar; the studio keeps one size on every tab; picking a color keeps the palette row where it was; a palette also colors a layout. Before that: v1.10.2 (Dec 5): the ecosystem is written "elevating" in every visible line. Before that: v1.10.1 (Dec 5, Leo's 12:59 recording): the welcome tour waits for Next and never plays by itself; "DASH" names the button;
+/* ELV8 dash v1.11.2 (Dec 5): humanity.careers is live at its own address, so Places links there. Before that: v1.11.1 (Dec 5, Leo's 14:19 recording): Places lists the major initiatives of the elevating ecosystem of websites (live ones link; the rest say Coming). Before that: v1.11.0 (Dec 5, Leo's 12:59 recording): the dashboard closes only with its X, the DASH button, or Escape (no swipe-down close, which fired after scrolling inside it); it always fits the visible screen so the X is never under the browser bar; the studio keeps one size on every tab; picking a color keeps the palette row where it was; a palette also colors a layout. Before that: v1.10.2 (Dec 5): the ecosystem is written "elevating" in every visible line. Before that: v1.10.1 (Dec 5, Leo's 12:59 recording): the welcome tour waits for Next and never plays by itself; "DASH" names the button;
    the parent or grandparent question has no "Both". Before that: v1.10.0 (Dec 5, with dock v6.11.0; Leo's Nov 28 reviews, recordings 2026-11-28T1138 and T1643):
    Log in and Sign up sit side by side at the top; once logged in the top says "Logged in as" and the username.
    Creating an account asks for a username (capital letters allowed). After logging in a Welcome page says what just happened.
@@ -650,7 +650,7 @@
   // v1.11.1 (Leo, Dec 5, 14:19 recording): the major initiatives, on every site. u: where it lives until its own address is connected. soon: named, not linked yet.
   var SITES = [
     { h: 'elevat.ing', n: 'elevat.ing', d: 'The home of the elevating ecosystem of websites' },
-    { h: 'humanity.careers', n: 'humanity.careers', d: 'Learn and fix the job search, together', u: 'https://elevat.ing/humanity.careers/' },
+    { h: 'humanity.careers', n: 'humanity.careers', d: 'Learn and fix the job search, together' },
     { h: 'ilovedogs.dog', n: 'ilovedogs.dog', d: 'Can I play with your dog? A color code everyone knows' },
     { h: 'funsies.fun', n: 'funsies.fun', d: 'Games, toys, and a page you can wreck' },
     { h: 'endgame.life', n: 'endgame.life', d: 'A look at life in 2036' },
