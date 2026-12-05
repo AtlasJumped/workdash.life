@@ -1,4 +1,4 @@
-/* ELV8 dock v6.11.1 (Dec 5, Leo's 12:59 recording): the centre button reads DASH. Before that: v6.11.0 (Dec 5, Leo's Nov 28 review, recording 2026-11-28T1138): loads dash v1.10 (Log in and Sign up side by side, "Logged in as" and the username,
+/* ELV8 dock v6.11.2 (Dec 5, Leo's 12:59 recording): the end-of-page line reads "elevating ecosystem of websites" with no heart. Before that: v6.11.1 (Dec 5, Leo's 12:59 recording): the centre button reads DASH. Before that: v6.11.0 (Dec 5, Leo's Nov 28 review, recording 2026-11-28T1138): loads dash v1.10 (Log in and Sign up side by side, "Logged in as" and the username,
    a Welcome page after logging in, two-step login, the welcome tour); the microphone's words are "Do us a big favor. Give us direction."
    (was ELV8 dock v6.10.2 (Nov 27, Leo's 17:57Z review, his latest word): ONE button standard on every site: React on the left, ELV8 in the middle, the mic on the right;
    no browser back / forward buttons and no layout choices or Shuffle. No "always free" line under the ribbon or in the mic window.
@@ -1501,8 +1501,8 @@
   backBtn.title = 'Back';
   // v6.5: the HMR button opens the HMR family experience dashboard (hmr-dash.js, same folder as this file, loaded on first press)
   var hmrBtn = mkPill('hmr-hmrbtn', 'hmr-hmr', 'DASH: open your elevating dashboard', '<span class="hmr-hmrt">DASH</span>');
-  hmrBtn.title = 'ELV8: your dashboard'; hmrBtn.setAttribute('aria-haspopup', 'dialog'); hmrBtn.setAttribute('aria-expanded', 'false'); hmrBtn.setAttribute('aria-controls', 'hmr-dash');
-  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.11.1'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
+  hmrBtn.title = 'DASH: your dashboard'; hmrBtn.setAttribute('aria-haspopup', 'dialog'); hmrBtn.setAttribute('aria-expanded', 'false'); hmrBtn.setAttribute('aria-controls', 'hmr-dash');
+  var DASHSRC = (function () { try { var u = new URL((script && script.src) || '', location.href); u.pathname = u.pathname.replace(/[^\/]*$/, 'hmr-dash.js'); u.search = '?v=6.11.2'; u.hash = ''; return u.toString(); } catch (e) { return ''; } })();
   var dashState = 0, dashWait = [];   // 0 not loaded, 1 loading, 2 ready, 3 failed
   function loadDash(cb) {
     if (window.HMRDash) { dashState = 2; if (cb) cb(); return; }
@@ -1672,7 +1672,7 @@
     fbMode = mode; fbCtx = mode === 'lost' ? lostCtx() : null;
     var d = jget(draftKey(mode), {});
     fb.ta.value = d.t || (o.prefill ? String(o.prefill) : ''); fbQuote = o.quote || (mode === 'feedback' ? (d.q || '') : '');
-    fb.title.textContent = mode === 'lost' ? '🧭 I\'m lost' : '💛 Do us a big favor';
+    fb.title.textContent = mode === 'lost' ? '🧭 I\'m lost' : 'Do us a big favor';
     fb.sub.textContent = mode === 'lost' ? 'Tell us where you got stuck and what you were hoping to find. We noted where you are on this page.' : 'Tell us what you think, what confused you, or what you wish was here. Talk or type. It saves as you go.';
     fb.ctx.hidden = mode !== 'lost'; fb.ctx.textContent = fbCtx ? ctxLine(fbCtx) : '';
     fb.q.hidden = !fbQuote; fb.q.textContent = fbQuote ? '“' + fbQuote + '”' : '';
@@ -3106,7 +3106,7 @@
         // v6.9 (Leo, Nov 26): a yellow heart and "elevat.ing family of websites" (all lowercase), linking to elevat.ing, on every site
         var rb = el('div', 'hmr-tier'); rb.setAttribute('data-hmr-tier-ribbon', 'family');
         var ra = el('a', 'hmr-tl'); ra.target = '_blank'; ra.rel = 'noopener'; ra.href = 'https://elevat.ing/';
-        var rs = el('span', 'st', '\uD83D\uDC9B'); rs.setAttribute('aria-hidden', 'true'); ra.appendChild(rs); ra.appendChild(doc.createTextNode('elevat.ing family of websites'));
+        ra.appendChild(doc.createTextNode('elevating ecosystem of websites'));   // v6.11.2 (Leo, Dec 5): no heart; the ecosystem is written "elevating"
         rb.appendChild(ra); doc.body.appendChild(rb);   // v6.10: no always-free line (Leo: it looks like an ad)
       }
     } catch (e) { }
