@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>workdash.life | Coming in early 2027</title>
-<meta name="description" content="workdash.life is not finished yet. We are working to have our websites done by early 2027. Until then, here is a game to play.">
+<meta name="description" content="workdash.life is not finished yet. Our plan: The work version of the personal dashboard. It comes after the personal one. We are working to have our websites done by early 2027. Tell us what you think, and play a game while you wait.">
 <meta property="og:title" content="workdash.life | Coming in early 2027">
 <meta property="og:description" content="This site is not finished yet. Until then, here is a game to play.">
 <meta name="theme-color" content="#0b1020">
@@ -25,6 +25,19 @@ p{margin:4px 0}
 .btn{display:inline-block;background:#ffd166;color:#1a1a1a;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px;min-height:44px;line-height:24px}
 main{flex:1 1 auto;display:flex;min-height:420px}
 iframe{flex:1 1 auto;width:100%;border:0;display:block;background:#0b1020}
+.plan{margin:8px 0 2px}
+.btn.ghost{background:transparent;color:#ffd166;border:2px solid #ffd166;line-height:20px}
+details.say{margin-top:10px}
+details.say summary{cursor:pointer;display:inline-block;list-style:none;background:#ffd166;color:#1a1a1a;font-weight:700;border-radius:999px;padding:10px 18px;min-height:44px;line-height:24px}
+details.say summary::-webkit-details-marker{display:none}
+details.say[open] summary{background:transparent;color:#ffd166;border:2px solid #ffd166;line-height:20px}
+.say form{margin-top:10px;max-width:640px}
+.say label{display:block;font-weight:700;margin:8px 0 4px}
+.say textarea,.say input[type=email]{width:100%;font:inherit;color:#eef2ff;background:#0b1020;border:2px solid #3a4670;border-radius:12px;padding:10px}
+.say textarea{min-height:96px;resize:vertical}
+.say .hp{position:absolute;left:-9999px}
+.say button{margin-top:10px;border:0;cursor:pointer;font:inherit}
+.say .note{font-size:.85rem;color:#c3cbe6}
 .sk{position:absolute;left:-999px}.sk:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px;z-index:9}
 @media (max-width:520px){h1{font-size:1.1rem}body{font-size:15px}}
 </style>
@@ -35,14 +48,44 @@ iframe{flex:1 1 auto;width:100%;border:0;display:block;background:#0b1020}
   <div class="in">
     <h1><span>workdash.life</span> is not finished yet</h1>
     <p>We are a very small team, and we are not done with our mission. We are working to have our websites done by early 2027. Until then, here is a game to play.</p>
+    <p class="plan"><b>Our plan for this site:</b> The work version of the personal dashboard. It comes after the personal one.</p>
     <div class="row">
-      <a class="btn" href="/smash/">Play Fennsmash full screen</a>
-      <span class="live">Live now: <a href="https://ilovedogs.dog/">ilovedogs.dog</a>, <a href="https://elevat.ing/">elevat.ing</a>, and <a href="https://humanity.careers/">humanity.careers</a>.</span>
+      <a class="btn ghost" href="https://elevat.ing/">See all our sites at elevat.ing</a>
+      <a class="btn ghost" href="/smash/">Play Fennsmash full screen</a>
     </div>
+    <details class="say" id="say">
+      <summary>Give us your input</summary>
+      <form id="say-form">
+        <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label for="say-msg">What would you like this site to be? What should we change about the plan?</label>
+        <textarea id="say-msg" name="message" required></textarea>
+        <label for="say-email">Email, only if you want a reply</label>
+        <input id="say-email" type="email" name="email" autocomplete="email">
+        <button class="btn" type="submit">Send</button>
+        <p class="note" id="say-note" role="status">Your words go to our small team. Nothing is sent until you press Send.</p>
+      </form>
+    </details>
+    <p class="live">Live now: <a href="https://ilovedogs.dog/">ilovedogs.dog</a>, <a href="https://elevat.ing/">elevat.ing</a>, and <a href="https://humanity.careers/">humanity.careers</a>.</p>
   </div>
 </header>
 <main id="game">
   <iframe src="/smash/" title="Fennsmash, a game where you knock down structures" allow="fullscreen"></iframe>
 </main>
+<script>
+(function(){
+  var f=document.getElementById('say-form'), n=document.getElementById('say-note'); if(!f) return;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.botcheck.checked) return;
+    var b=f.querySelector('button'), msg=f.message.value.trim(); if(!msg) return;
+    b.disabled=true; n.textContent='Sending';
+    var body={access_key:'436d16c6-bfff-4931-aace-95f12a6726ad',subject:'workdash.life placeholder: visitor input',from_name:'workdash.life',message:msg,page:location.href,botcheck:''};
+    if(f.email.value.trim()) body.email=f.email.value.trim();
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.ok;},function(){return false;})
+      .then(function(ok){ if(ok){ f.message.value=''; n.textContent='Sent. Thank you. We read every note.'; } else { n.textContent='That did not send. Please try again in a moment.'; } b.disabled=false; });
+  });
+})();
+</script>
 </body>
 </html>
