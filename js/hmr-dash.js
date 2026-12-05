@@ -1,4 +1,5 @@
-/* ELV8 dash v1.10.0 (Dec 5, with dock v6.11.0; Leo's Nov 28 reviews, recordings 2026-11-28T1138 and T1643):
+/* ELV8 dash v1.10.1 (Dec 5, Leo's 12:59 recording): the welcome tour waits for Next and never plays by itself; "DASH" names the button;
+   the parent or grandparent question has no "Both". Before that: v1.10.0 (Dec 5, with dock v6.11.0; Leo's Nov 28 reviews, recordings 2026-11-28T1138 and T1643):
    Log in and Sign up sit side by side at the top; once logged in the top says "Logged in as" and the username.
    Creating an account asks for a username (capital letters allowed). After logging in a Welcome page says what just happened.
    An email that already has an account gets a plain answer; the confirmation email can be sent again.
@@ -808,12 +809,12 @@
     b.addEventListener('click', function () { try { if (doc.fullscreenElement || doc.webkitFullscreenElement) { (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); b.textContent = 'Go full screen (recommended)'; } else { var p = rq.call(root); b.textContent = 'Leave full screen'; if (p && p.catch) p.catch(function () { b.textContent = 'Go full screen (recommended)'; }); } } catch (e) { } });
     return b;
   }
-  // v1.10 (Leo, Nov 28): the welcome tour. It runs by itself: a pointer moves over the real buttons and a card says what each does.
+  // the welcome tour: a pointer moves to the real button for each step and a card says what it does; the person taps Next
   var tourOn = false;
   function tour(asked) {
     if (tourOn) return; tourOn = true; show('home');
     var steps = [
-      ['#hmr-hmr', 'The ELV8 button', 'This button is on every site in the family. It opens and closes this dashboard.'],
+      ['#hmr-hmr', 'The DASH button', 'This button is on every site in the elevating ecosystem. It opens and closes this dashboard.'],
       ['.hmrd-login', authUser() ? 'You are logged in' : 'Log in and Sign up', authUser() ? 'The top of the dashboard shows your username. Tap it for your account, your username, and two-step login.' : 'Sign up is free. Once you log in, this spot shows your username.'],
       ['.hmrd-row', 'Quick buttons', 'Share this page, jump to the top, make the text bigger, or switch to night colors.'],
       ['.hmrd-tile[data-t="studio"],.hmrd-go .hmrd-tile', 'Make the site yours', 'The studio changes colors, type, and layout for you alone. Nothing changes for anybody else.'],
@@ -827,7 +828,7 @@
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Welcome tour'); card.setAttribute('aria-live', 'polite');
     lay.appendChild(ring); lay.appendChild(ptr); lay.appendChild(card); doc.body.appendChild(lay);
     ptr.style.left = (innerWidth / 2) + 'px'; ptr.style.top = (innerHeight / 2) + 'px';
-    var i = -1, timer = null, paused = false;
+    var i = -1, timer = null, paused = true;   // v1.10.1 (Leo, Dec 5): never plays by itself; the person taps Next
     function find(sel) { var list = sel.split(','); for (var k = 0; k < list.length; k++) { var n = null; try { n = doc.querySelector(list[k]); } catch (e) { } if (n && n.getBoundingClientRect().width > 0) return n; } return null; }
     function end(off) { clearTimeout(timer); tourOn = false; if (off) lsSet(TOUR_KEY, '1'); lay.remove(); doc.removeEventListener('keydown', key, true); window.removeEventListener('resize', place); if (off) toast('Done. You can start the tour any time from Your account.'); refocus(); }
     function key(e) { if (e.key === 'Escape') { e.stopPropagation(); end(false); } }
@@ -848,7 +849,6 @@
       card.appendChild(el('h3', '', st[1])); card.appendChild(el('p', '', st[2]));
       var r = el('div', 'r'), last = i === steps.length - 1;
       var nx = btn('pri', last ? 'Finish' : 'Next'); nx.addEventListener('click', function () { if (last) end(false); else next(); }); r.appendChild(nx);
-      var pz = btn('', paused ? 'Play' : 'Pause'); pz.addEventListener('click', function () { paused = !paused; pz.textContent = paused ? 'Play' : 'Pause'; clearTimeout(timer); if (!paused) arm(); }); r.appendChild(pz);
       var la = btn('', 'Show me again later'); la.addEventListener('click', function () { end(false); }); r.appendChild(la);
       var no = btn('', 'Don\'t show me again'); no.addEventListener('click', function () { end(true); }); r.appendChild(no);
       card.appendChild(r); if (asked || i > 0) { try { nx.focus({ preventScroll: true }); } catch (e) { } }
@@ -982,7 +982,7 @@
     txt('name', 'Your first name', o.name, 'First name');
     txt('why', 'What brings you here?', o.why, 'A few words');
     pick('ai', 'How much do you use AI?', [['new', 'New to it'], ['some', 'Some'], ['lots', 'A lot']], o.ai);
-    pick('family', 'Are you a parent or grandparent?', [['parent', 'Parent'], ['grandparent', 'Grandparent'], ['both', 'Both'], ['no', 'No']], o.family);
+    pick('family', 'Are you a parent or grandparent?', [['parent', 'Parent'], ['grandparent', 'Grandparent'], ['no', 'No']], o.family);
     txt('by', 'Birth year', o.by || '', '1984', 'number');
     pick('reality', 'Are you open to new ideas about reality?', [['yes', 'Yes'], ['no', 'No']], o.reality);
     var err = el('p', 'hmrd-p hmrd-err'); err.setAttribute('role', 'alert'); f.appendChild(err);
