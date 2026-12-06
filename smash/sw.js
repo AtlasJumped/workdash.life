@@ -1,5 +1,5 @@
 // Fennsmash service worker: cache the app shell so the game plays offline.
-var CACHE = 'fennsmash-v3';
+var CACHE = 'fennsmash-v4';
 var FILES = ['./', 'index.html', 'style.css', 'sim.js', 'levels.js', 'fx.js', 'specials.js', 'game.js', 'manifest.webmanifest', 'icons/icon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {

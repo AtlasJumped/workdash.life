@@ -120,18 +120,21 @@
 
   // ------------------------------------------------------------------ dogs
   function Dog(g, k) {
-    this.k = k; this.x = -30 - k * 46; this.y = 0; this.vx = 0; this.vy = 0; this.state = 'run'; this.face = 1; this.ph = R() * 6;
+    var ly = g.landY || 0; this.base = ly; this.delay = g.landX0 > -100 ? k * 0.16 : 0;
+    this.k = k; this.x = g.landX0 > -100 ? g.landX0 + 10 : -30 - k * 46; this.y = 0; this.vx = 0; this.vy = 0; this.state = 'run'; this.face = 1; this.ph = R() * 6;
     this.col = ['#b97d4a', '#6b6f7a', '#e9d3a2', '#7a4f33', '#c9a066', '#4a4a52'][k % 6]; this.sp = rr(250, 310); this.link = null; this.bt = 0; this.life = 11; this.sz = rr(0.9, 1.15);
   }
   Dog.prototype.update = function (dt, g) {
     var w = g.world; this.ph += dt * 14; this.life -= dt; var gr = 900 * w.gScale;
+    if (this.delay > 0) { this.delay -= dt; return; }
     if (this.life <= 0) { this.done = true; return; }
+    var top;
     if (this.state === 'run') {
       this.x += this.sp * dt; this.y = 0;
-      if (this.x >= g.cliffEdge - 18) { var dist = g.islandX0 + 14 - this.x, vxj = Math.max(this.sp, dist / 0.95), T = dist / vxj; this.vx = vxj; this.vy = 0.5 * gr * T; this.state = 'air'; g.sfx('bark'); }
+      if (this.x >= g.cliffEdge - 18) { var dist = g.islandX0 + 14 - this.x, vxj = Math.max(this.sp, dist / 0.95), T = dist / vxj; this.vx = vxj; this.vy = (this.base + 0.5 * gr * T * T) / T; this.state = 'air'; g.sfx('bark'); }
     } else if (this.state === 'air' || this.state === 'leap') {
       this.vy -= gr * dt; this.x += this.vx * dt; this.y += this.vy * dt;
-      if (this.y <= 0 && w.onPlatform(this.x)) { this.y = 0; this.vy = 0; this.state = 'seek'; this.vx = 0; }
+      if (this.vy <= 0 && (top = w.landAt(this.x, this.y, 0)) !== null) { this.y = top; this.vy = 0; this.state = 'seek'; this.vx = 0; }
       else if (this.y < FS.WATER_Y && !w.onPlatform(this.x)) { FS.Particles.splash(this.x, FS.WATER_Y, 220, 2); g.sfx('splash'); this.done = true; }
       else if (this.state === 'leap') { var l = this.link; if (l && !l.broken) { var s = FS.segDist(l, this.x, this.y); if (s.d < 16) { this.state = 'bite'; this.bt = 0; } } }
     } else if (this.state === 'seek') {
@@ -140,11 +143,11 @@
         for (i = 0; i < L.length; i++) { var m = mid(L[i]), d = Math.abs(m.x - this.x) + Math.max(0, m.y - 140) * 2 + R() * 30; if (d < bd) { bd = d; best = L[i]; } }
         this.link = best; if (!best) { this.done = true; return; }
       }
-      var sp = FS.segDist(this.link, this.x, 14), tx = sp.px, ty = sp.py; this.face = tx >= this.x ? 1 : -1;
+      var sp = FS.segDist(this.link, this.x, this.base + 14), tx = sp.px, ty = sp.py; this.face = tx >= this.x ? 1 : -1;
       var s2 = FS.segDist(this.link, this.x, this.y + 8);
       if (s2.d < 20) { this.state = 'bite'; this.bt = 0; }
       else if (Math.abs(tx - this.x) > 18) this.x += this.face * 240 * dt;
-      else if (this.y <= 0) { this.state = 'leap'; this.vx = this.face * 40; this.vy = Math.min(620, 220 + Math.max(0, ty - 10) * 4.6); g.sfx('bark'); }
+      else if (this.y <= this.base + 0.5) { this.state = 'leap'; this.vx = this.face * 40; this.vy = Math.min(620, 220 + Math.max(0, ty - this.base - 10) * 4.6); g.sfx('bark'); }
     } else if (this.state === 'bite') {
       var lk = this.link; if (!lk || lk.broken) { this.state = 'air'; this.vx = this.face * 40; this.vy = 80; this.link = null; this.after = 'seek'; return; }
       var s3 = FS.segDist(lk, this.x, this.y); this.bt += dt;
@@ -153,9 +156,10 @@
       var jerk = Math.sin(this.bt * 26) * 260; w.impulse(lk.a, jerk * this.face, 0, dt); w.impulse(lk.b, -jerk * this.face * 0.4, 0, dt);
       if (R() < dt * 9) { FS.Particles.chip(s3.px, s3.py, lk.M.strut, 90); g.sfx('bark'); }
     }
-    if (this.state === 'air' && this.after === 'seek' && this.y <= 0) { this.state = 'seek'; this.after = null; }
+    if (this.state === 'air' && this.after === 'seek' && this.y <= this.base + 0.5) { this.state = 'seek'; this.after = null; }
   };
   Dog.prototype.draw = function (c) {
+    if (this.delay > 0) return;
     var s = this.sz, f = this.face || 1, ph = this.ph, run = this.state === 'run' || this.state === 'seek';
     c.save(); c.translate(this.x, this.y + 11 * s); c.scale(f * s, s);
     var bob = run ? Math.sin(ph * 2) * 1.8 : 0, ang = this.state === 'air' || this.state === 'leap' ? Math.atan2(this.vy, Math.abs(this.vx) + 1) * 0.5 : 0;
@@ -177,7 +181,7 @@
   // ------------------------------------------------------------------ ants
   function Ant(g, k) {
     var x0 = g.islandX0 + 8;
-    this.x = x0 + R() * (g.structCx - x0 + 60); this.y = 0; this.state = 'walk'; this.link = null; this.t = 0.5; this.dir = 1; this.sp = rr(34, 60); this.ph = R() * 6; this.delay = k * 0.07; this.face = R() < 0.5 ? 1 : -1; this.life = 9.5; this.ang = 0; this.vy = 0; this.vx = 0;
+    this.base = g.landY || 0; this.x = x0 + R() * (g.structCx - x0 + 60); this.y = this.base; this.state = 'walk'; this.link = null; this.t = 0.5; this.dir = 1; this.sp = rr(34, 60); this.ph = R() * 6; this.delay = k * 0.07; this.face = R() < 0.5 ? 1 : -1; this.life = 9.5; this.ang = 0; this.vy = 0; this.vx = 0;
   }
   Ant.prototype.update = function (dt, g) {
     var w = g.world; this.ph += dt * 18; this.life -= dt;
@@ -186,9 +190,9 @@
     var i, l;
     if (this.state === 'walk') {
       var bestL = null, bd = 1e9; // head for the nearest link that reaches low enough
-      for (i = 0; i < w.links.length; i++) { l = w.links[i]; if (l.broken || l.type === 'cable' && false) continue; var m = Math.min(l.a.y, l.b.y); if (m > 40) continue; var s = FS.segDist(l, this.x, 6); if (s.d < bd) { bd = s.d; bestL = l; } }
+      for (i = 0; i < w.links.length; i++) { l = w.links[i]; if (l.broken || l.type === 'cable' && false) continue; var m = Math.min(l.a.y, l.b.y); if (m > this.base + 40) continue; var s = FS.segDist(l, this.x, this.base + 6); if (s.d < bd) { bd = s.d; bestL = l; } }
       if (!bestL) { this.done = true; return; }
-      var sp = FS.segDist(bestL, this.x, 6), dx = sp.px - this.x; this.face = dx >= 0 ? 1 : -1; this.ang = 0; this.y = 0;
+      var sp = FS.segDist(bestL, this.x, this.base + 6), dx = sp.px - this.x; this.face = dx >= 0 ? 1 : -1; this.ang = 0; this.y = this.base;
       if (bd < 9) { this.state = 'link'; this.link = bestL; this.t = sp.t; this.dir = Math.random() < 0.8 ? 1 : -1; }
       else this.x += this.face * this.sp * 1.4 * dt;
     } else if (this.state === 'link') {
@@ -205,7 +209,8 @@
       l = this.link; this.x = l.a.x + (l.b.x - l.a.x) * this.t; this.y = l.a.y + (l.b.y - l.a.y) * this.t + 4; this.ang = Math.atan2((l.b.y - l.a.y) * this.dir, (l.b.x - l.a.x) * this.dir); this.face = 1;
     } else if (this.state === 'fall') {
       this.vy -= 900 * w.gScale * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.ang += dt * 8;
-      if (this.y <= 0 && w.onPlatform(this.x)) { this.y = 0; this.state = 'walk'; this.ang = 0; }
+      var top2 = this.vy <= 0 ? w.landAt(this.x, this.y, 0) : null;
+      if (top2 !== null) { this.y = top2; this.base = top2; this.state = 'walk'; this.ang = 0; }
       else if (this.y < FS.WATER_Y && !w.onPlatform(this.x)) this.done = true;
     }
   };

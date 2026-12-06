@@ -17,7 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fennsmash">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Game field. Drag back to aim and release to fire, or use the aim controls and the Fire button."></canvas>
@@ -52,9 +52,21 @@
 <div id="bar" hidden>
   <div id="wpns" class="wpns" role="group" aria-label="Weapons"></div>
   <div class="side">
+    <button id="bItem" class="itm" aria-haspopup="true" aria-expanded="false" aria-controls="itemPop" aria-label="Launch: Rock or ball. Change what you launch"><canvas id="itemIco" width="28" height="28" aria-hidden="true"></canvas><span class="il" aria-hidden="true"><small>Launch</small><b id="itemName">Rock or ball</b></span></button>
     <button id="bDone" class="btn mini" hidden>Finish</button>
     <button id="bSpec" class="spec" aria-label="Special power meter" disabled><span class="ring"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" class="trk"/><circle id="specArc" cx="24" cy="24" r="20" class="arc" pathLength="100"/></svg><svg class="bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z" fill="currentColor"/></svg></span><em id="specTxt">0%</em></button>
   </div>
+</div>
+
+<div id="itemPop" class="itempop" role="group" aria-labelledby="ipT" hidden>
+  <p class="pt" id="ipT">Launch</p>
+  <label class="ipl" for="selItem">Thing to launch</label>
+  <select id="selItem"></select>
+  <p id="itemDesc" class="ipd"></p>
+  <label class="ipl" for="txtItem">Or type your own</label>
+  <input id="txtItem" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Up to 24 letters">
+  <p id="itemNote" class="ipn"></p>
+  <button id="bItemOk" class="btn mini">Done</button>
 </div>
 
 <section id="title" class="scr" aria-labelledby="tTitle">
@@ -70,6 +82,7 @@
       <button id="bInstall" class="btn" hidden>Install app</button>
     </div>
     <p id="iosTip" class="fine" hidden>To install on iPhone or iPad, tap Share, then Add to Home Screen.</p>
+    <p class="fine fen">Fennsmash is in honor of Fen, our founder's dog.</p>
   </div>
 </section>
 
@@ -90,8 +103,12 @@
       <li>You get three shots per level. Reach the goal mark on the destruction bar to clear it. If you miss, retry as often as you like.</li>
       <li>Struts push and cables pull. Cut the cables or snap the struts and the whole thing falls. Total destruction scores the most.</li>
       <li>Points fill the special meter. When it is full, pick an earned power: ants, dogs, drones, or dragons.</li>
-      <li>Every weapon is open from the start, including the Thunder hammer, which calls lightning down on nearby structure. Each level makes weapons stronger and structures tougher. Special powers are earned: one for every 2 levels you beat.</li>
-      <li>Keyboard: arrows aim, Space fires, 1 to 5 pick weapons, S opens special powers, R retries, M toggles sound.</li>
+      <li>Weapons come in three tiers. Takes skill: the Slingshot, Throw (a person throws it in an arc), and Kick (a low, flat, fast kick). Good aim brings a structure down in about three shots. Heavy: the Cannon (the ball does not explode) and the Rocket (it explodes). About two good shots. Overpowered: the Thunder hammer and the Drone strike, which can flatten a level in one.</li>
+      <li>The Launch menu next to the weapons picks what the Slingshot, Throw, Kick, and Cannon send flying: a rock, a cell phone, a laptop, a work computer, an office printer, an alarm clock, a grenade that bursts into shrapnel, or a firework. You can also type your own words and we launch them on a crate.</li>
+      <li>Levels change shape. Some launch from the left edge, some from a rock in the middle toward the right or the left, and some camps float in the sky on an island held up by balloons.</li>
+      <li>Every weapon is open from the start. Each level makes weapons stronger and structures tougher. Special powers are earned: one for every 2 levels you beat.</li>
+      <li>Keyboard: arrows aim, Space fires, 1 to 7 pick weapons, L opens the Launch menu, S opens special powers, R retries, M toggles sound.</li>
+      <li>Fennsmash is in honor of Fen, our founder's dog.</li>
     </ul>
     <button id="bHowOk" class="btn go">Got it</button>
   </div>
@@ -149,10 +166,10 @@
 </section>
 
 <noscript><p style="color:#fff;padding:2em">Fennsmash needs JavaScript.</p></noscript>
-<script src="sim.js"></script>
-<script src="levels.js"></script>
-<script src="fx.js"></script>
-<script src="specials.js"></script>
-<script src="game.js"></script>
+<script src="sim.js?v=4"></script>
+<script src="levels.js?v=4"></script>
+<script src="fx.js?v=4"></script>
+<script src="specials.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
